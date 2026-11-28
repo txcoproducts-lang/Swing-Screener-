@@ -52,6 +52,7 @@ SLOTS, SIZE = 3, 0.30
 LIST_N = 10
 WARM_DAYS = 5
 LAST_BUY = 15 * 60 + 30                   # minutes after midnight, New York
+DAILY_FROM = "2024-06-01"                 # fixed start for the daily bars, so every run builds the same lists for the same days
 PDT = (3, 5)                              # at most 3 day trades in any 5 trading days under $25,000
 VERSIONS = {
     "open": "Buy the list at the open, sell at the close",
@@ -285,7 +286,12 @@ def main():
         syms, sectors, _, sp500 = S.get_universe()
         tickers = sorted(set(syms) | {"SPY"})
         print(f"Daily prices for {len(tickers)} tickers...", flush=True)
-        daily = S.download_with_retry(tickers)
+        daily = S.yf_batch(tickers, start=DAILY_FROM, interval="1d")
+        miss = [t for t in tickers if t not in daily]
+        if len(miss) > 20:
+            time.sleep(60)
+            daily.update(S.yf_batch(miss, size=25, start=DAILY_FROM, interval="1d"))
+        daily = {t: d for t, d in daily.items() if len(d) >= 210}
         if "SPY" not in daily or len(daily) < 0.8 * len(tickers):
             sys.exit(f"Only {len(daily)} of {len(tickers)} tickers downloaded; not running on partial data.")
         print("5-minute prices...", flush=True)
