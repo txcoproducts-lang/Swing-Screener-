@@ -1,0 +1,11 @@
+list,rank,ticker,sector,close,rs,added,price,vol1,vol5,ai_rank,why
+ai,1,QNT,Infrastructure,136.09375,99,2026-10-10,239.705,45644853.0,252036536.0,1,+127% in 3 months and +43% in 12; 52% below its 52-week high; strong industry (Infrastructure)
+ai,2,NEAR,Layer 1,2.963059902191162,98,2026-11-02,3.86126,364862625.0,2288750104.0,2,+63% in 3 months and +60% in 12; 50% below its 52-week high
+ai,3,RAY,DeFi,1.2844810485839844,96,2026-10-12,2.13521,16336468.0,105452255.0,3,+67% in 3 months and +17% in 12; 48% below its 52-week high; strong industry (DeFi)
+ai,4,ZEC,Payments,749.6888427734375,95,2026-10-10,1220.34,672447959.0,3830856805.0,4,-10% in 3 months and +63% in 12; 55% below its 52-week high
+ai,5,HYPE,Exchange tokens,65.7533950805664,94,2026-11-24,59.9084,821632034.0,4310591234.0,5,-18% in 3 months and +91% in 12; 32% below its 52-week high
+ai,6,INJ,Layer 1,6.101635932922363,92,2026-11-24,5.84261,59959235.0,333765420.0,6,+22% in 3 months and +2% in 12; 32% below its 52-week high
+ai,7,UNI,DeFi,4.650022029876709,90,2026-10-12,6.9682,218264934.0,1414435437.0,8,-10% in 3 months and -23% in 12; 55% below its 52-week high; strong industry (DeFi)
+ai,8,ARB,Layer 2,0.11001700162887573,88,2026-10-10,0.189363,51136594.0,276731926.0,9,+30% in 3 months and -49% in 12; 53% below its 52-week high
+ai,9,STX,Layer 2,0.26142698526382446,87,2026-10-11,0.398661,9401151.0,57482947.0,10,+10% in 3 months and -17% in 12; 40% below its 52-week high
+ai,10,XMR,Payments,408.5661315917969,86,2026-10-10,519.52,79606810.0,650044801.0,11,-16% in 3 months and -1% in 12; 43% below its 52-week high
