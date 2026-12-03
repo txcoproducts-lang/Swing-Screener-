@@ -1,0 +1,103 @@
+tickers with charts: 878
+order block boxes: 19725 (2802 untouched)
+daily bars per ticker: min 241, median 1260, max 1260 (5 years is about 1,260)
+missing data files: GKOS, CON, WAT, SIBN, REGN, ROP, PSN, AZTA, BLCO, HHH, EHC, CHDN, ICLR, CRL, IRON, OSW, PDM, SXC, ALLE, TOL, SENS, MOH, UCB, PECO, ARX, CBC, MMYT, TRIN, NTRS, OMH, EQX, SVV, FOXF, PPC, FAF, SHLS, ASAN, LOAR, EEFT, OWL, STNG, IT, WAL, SLGN, UPWK, KOD, LNTH, TRLV, ZYME, DGX, CNXC
+missing M: 19 (RAL, JEM, NTSK, VIA, CHYM, PTRN, NAVN, MDLN, ALH, SOLS, MIAX, KLAR, JBS, HNGE, NIQ)
+data issues: 1
+  SHEL D bad high/low at 2023-01-24
+table vs data mismatches: 1
+  JEM d5: table 1076.43 vs data 1078.60
+RSI / CCI vs data: 564 stocks checked, 0 off
+rows with an options contract: 19
+10-year backtests: 825 (years covered: min 0.3, median 10); rules beat holding on 138; table stocks without one: MDLN
+  medians: in the market 36% of days, 26 trades, 36% winners; 20526 trades, average 1.77%, median -2.47%; ended by {"exit":15431,"stop":4702,"open":393}
+  XLK rules 250.8% hold 678.4% spy 293.8% n 29 win 55% in 61%
+  SPY rules 107.8% hold 293.8% spy 293.8% n 31 win 52% in 67%
+  EMR rules -22.1% hold 277.9% spy 293.8% n 37 win 35% in 43%
+  AAPL rules 357.6% hold 1290.3% spy 293.8% n 29 win 55% in 51%
+  MSFT rules 142.5% hold 801.4% spy 293.8% n 31 win 48% in 59%
+top picks: 44 new uptrends, 10 breakout watch, 9 AI picks; issues: 45
+  pk-nu ABSI: call expires 2026-12-18, list is as of undefined
+  pk-nu APA: call expires 2026-12-18, list is as of undefined
+  pk-nu GH: call expires 2026-12-18, list is as of undefined
+  pk-nu RAL: call expires 2026-12-18, list is as of undefined
+  pk-nu ENTG: call expires 2026-12-18, list is as of undefined
+  pk-nu ANET: call expires 2026-12-18, list is as of undefined
+  pk-nu PWR: call expires 2026-12-18, list is as of undefined
+  pk-nu TS: call expires 2026-12-18, list is as of undefined
+  pk-nu MFG: call expires 2026-12-18, list is as of undefined
+  pk-nu SBLK: call expires 2026-12-18, list is as of undefined
+  pk-nu APH: call expires 2026-12-18, list is as of undefined
+  pk-nu CF: call expires 2026-12-18, list is as of undefined
+  pk-nu TRVI: call expires 2026-12-18, list is as of undefined
+  pk-nu BMY: call expires 2026-12-18, list is as of undefined
+  pk-nu AMZN: call expires 2026-12-31, list is as of undefined
+  pk-nu BTI: call expires 2026-12-18, list is as of undefined
+  pk-nu VNO: call expires 2026-12-18, list is as of undefined
+  pk-nu VTR: call expires 2026-12-18, list is as of undefined
+  pk-nu VMRK: call expires 2026-12-18, list is as of undefined
+  pk-nu OHI: call expires 2026-12-18, list is as of undefined
+  pk-nu RMD: call expires 2026-12-18, list is as of undefined
+  pk-nu WMB: call expires 2026-12-18, list is as of undefined
+  pk-nu VNOM: call expires 2026-12-18, list is as of undefined
+  pk-nu GSK: call expires 2026-12-18, list is as of undefined
+  pk-nu BXP: call expires 2026-12-18, list is as of undefined
+  pk-nu NYT: call expires 2026-12-18, list is as of undefined
+  pk-nu FLR: call expires 2026-12-18, list is as of undefined
+  pk-nu VIV: call expires 2026-12-18, list is as of undefined
+  pk-nu ORI: call expires 2026-12-18, list is as of undefined
+  pk-nu BX: call expires 2026-12-18, list is as of undefined
+  pk-nu JBS: call expires 2026-12-18, list is as of undefined
+  pk-nu OR: call expires 2026-12-18, list is as of undefined
+  pk-bo SLN: call expires 2026-12-18, list is as of undefined
+  pk-bo AIG: call expires 2026-12-31, list is as of undefined
+  pk-bo LBTYA: call expires 2026-12-18, list is as of undefined
+  pk-bo OTIS: call expires 2026-12-18, list is as of undefined
+  pk-bo BALL: call expires 2026-12-18, list is as of undefined
+  pk-ai MRNA: call expires 2026-12-18, list is as of undefined
+  pk-ai SLS: call expires 2026-12-18, list is as of undefined
+  pk-ai CDNA: call expires 2026-12-18, list is as of undefined
+pk-nu calls that fit: 20 of 44, closest shown in grey: 12; none for NEO (none fits: no call 0.50-0.80 delta with OI over 500), BTSG (none fits: no call 0.50-0.80 delta with OI over 500), PK (none fits: no call 0.50-0.80 delta with OI over 500), TVTX (none fits: no call 0.50-0.80 delta with OI over 500), MAX (none fits: no call 0.50-0.80 delta with OI over 500), NSC (none fits: no call 0.50-0.80 delta with OI over 500), CURB (none fits: no call 0.50-0.80 delta with OI over 500), RBA (none fits: no call 0.50-0.80 delta with OI over 500), UDR (none fits: no call 0.50-0.80 delta with OI over 500), O (none fits: no call 0.50-0.80 delta with OI over 500), CAG (none fits: no call 0.50-0.80 delta with OI over 500), RETO (none fits: no expiry 15-30 days out)
+pk-bo calls that fit: 3 of 10, closest shown in grey: 2; none for OPCH (none fits: no call 0.50-0.80 delta with OI over 500), BRZE (none fits: no call 0.50-0.80 delta with OI over 500), SGRY (none fits: no call 0.50-0.80 delta with OI over 500), VRNS (none fits: no call 0.50-0.80 delta with OI over 500), PERI (none fits: no call 0.50-0.80 delta with OI over 500)
+pk-ai calls that fit: 4 of 9, closest shown in grey: 4; none for JEM (none fits: no expiry 15-30 days out)
+filter setups: 246 rows, 0 wrong
+filter Super: 225 rows, 0 wrong
+filter Regular: 21 rows, 0 wrong
+filter Momentum: 218 rows, 0 wrong
+filter Pullback: 28 rows, 0 wrong
+filter Overbought: 42 rows, 0 wrong
+filter all: 568 rows, 0 wrong
+overbought rule: 246 setups, 42 marked Overbought, 10 oversold, market breadth 54.7; problems: none
+sector Utilities: 0 rows ok
+sector Consumer Staples: 17 rows ok
+sector Communication Services: 7 rows ok
+sector Health Care: 54 rows ok
+sector Real Estate: 16 rows ok
+sector Consumer Discretionary: 46 rows ok
+sector Other: 1 rows ok
+sector Industrials: 37 rows ok
+sector Financials: 25 rows ok
+sector Information Technology: 35 rows ok
+sector Materials: 4 rows ok
+sector Energy: 4 rows ok
+sorted 28 columns checked 2-13, 0 bad
+breadth view: 12 heatmap rows x 63 days, 84 strip canvases, problems: none
+breadth line: 12 groups x 471 days from 2025-01-17, 7 canvases, problems: none
+Plan M list: 30 stocks (summary says 30), 30 new (summary says 30), 0 dropped, the Market box link opens it: true
+tickers on the page: 878; opening 223 of them
+opened 223 tickers x 4 timeframes (daily also at 5Y), problems: 10
+  RAL M: "No M data for RAL." 
+  JEM M: "No M data for JEM." 
+  NTSK M: "No M data for NTSK." 
+  VIA M: "No M data for VIA." 
+  CHYM M: "No M data for CHYM." 
+  SIBN: no trend data (Trend data not available for SIBN here, showing the indicato)
+  ROP: no trend data (Trend data not available for ROP here, showing the indicator)
+  ALLE: no trend data (Trend data not available for ALLE here, showing the indicato)
+  ASAN: no trend data (Trend data not available for ASAN here, showing the indicato)
+  TRLV: no trend data (Trend data not available for TRLV here, showing the indicato)
+paper A Your system: $2,531.47 (updated 2026-11-27 16:51), cash $924.51, 1 open, 6 closed, 44 log lines, 17 closes; problems: none
+paper C Your system, after 2 PM: $3,302.65 (updated 2026-11-27 16:51), cash $3,302.65, 0 open, 5 closed, 43 log lines, 17 closes; problems: none
+paper B Claude's picks: $4,762.01 (updated 2026-11-27 16:51), cash $3,769.78, 2 open, 11 closed, 55 log lines, 17 closes; problems: none
+paper D OVTLYR plan: $4,126.72 (updated 2026-11-27 16:51), cash $0.00, 1 open, 8 closed, 52 log lines, 17 closes; problems: none
+page errors overall: none
