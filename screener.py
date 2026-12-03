@@ -3433,12 +3433,21 @@ def main():
         tickers, sectors, subs, sp500 = get_universe()
         fresh_yahoo("for the price downloads")
         frames = download_with_retry(tickers)
-        fresh_yahoo("for the options and earnings lookups")
-        try:
+        if not a.no_options:               # Yahoo blocks its options / earnings lookups for a while after the 5,000+ price
+            import time                    # downloads: wait for it to let us back in (up to about 12 minutes)
             import yfinance as yf
-            print(f"  Yahoo crumb check: {len(yf.Ticker('SPY').options)} SPY expiries")
-        except Exception as e:
-            print("  Yahoo crumb check failed:", e)
+            t0 = time.time()
+            for i in range(10):
+                fresh_yahoo("for the options and earnings lookups")
+                try:
+                    n = len(yf.Ticker("SPY").options)
+                except Exception as e:
+                    n = 0
+                    print("   ", e)
+                print(f"  Yahoo options check {i + 1}: {n} SPY expiries, {time.time() - t0:.0f}s after the downloads")
+                if n:
+                    break
+                time.sleep(75)
         if len(frames) < 0.8 * len(tickers):
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} tickers; not publishing a partial scan.")
         cheap = [t for t, d in frames.items() if float(d["Close"].iloc[-1]) < CFG["LISTED_MIN"] and t not in sp500]
