@@ -346,7 +346,11 @@ else log(`Plan M list: ${pm.rows} stocks (summary says ${pm.shown}), ${pm.news} 
   + `the Market box link opens it: ${pm.opens}` + (pm.rows !== pm.shown || pm.news !== pm.newShown || !pm.opens ? " -- PROBLEM" : ""));
 
 // ---- 3. open every ticker's Trend chart on every timeframe
-const tks = await p.$$eval(".tk", e => [...new Set(e.map(x => x.dataset.tk))]);
+// with every US stock in the scan (2026-12-03) there are 1,300+ tickers: open the first 150 on the page (the lists and the
+// top of the table) plus every 10th of the rest, so the audit stays near its old length
+const allTks = await p.$$eval(".tk", e => [...new Set(e.map(x => x.dataset.tk))]);
+const tks = allTks.filter((t, i) => i < 150 || i % 10 === 0);
+log(`tickers on the page: ${allTks.length}; opening ${tks.length} of them`);
 let opened = 0; const chartErr = [];
 for (const tk of tks) {
   await p.evaluate(tk => document.querySelector(`.tk[data-tk="${tk}"]`).click(), tk);
@@ -359,6 +363,7 @@ for (const tk of tks) {
   }
   for (const iv of ["D", "D5Y", "240", "W", "M"]) {
     const before = errs.length;
+    if (iv === "D5Y" && !await p.$('.bar.rng button[data-rng="5Y"]:visible')) { chartErr.push(`${tk}: no 1Y / 5Y buttons`); continue; }
     if (iv === "D5Y") await p.click('.bar.rng button[data-rng="5Y"]');
     else await p.click(`.bar.tfb button[data-iv="${iv}"]`);
     await p.waitForTimeout(250);
