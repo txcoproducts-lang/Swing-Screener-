@@ -3413,6 +3413,11 @@ def main():
         sp500 = set(frames)
     else:
         tickers, sectors, subs, sp500 = get_universe()
+        try:                               # get Yahoo's login crumb now: after 5,000+ price downloads Yahoo refuses a new one,
+            import yfinance as yf          # and the options and earnings lookups need it (they all failed on 2026-12-03)
+            print(f"  Yahoo crumb ready ({len(yf.Ticker('SPY').options)} SPY expiries)")
+        except Exception as e:
+            print("  Yahoo crumb failed:", e)
         frames = download_with_retry(tickers)
         if len(frames) < 0.8 * len(tickers):
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} tickers; not publishing a partial scan.")
