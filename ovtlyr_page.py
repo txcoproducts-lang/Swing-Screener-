@@ -144,7 +144,7 @@ def build(ov, out_dir):
                        f'the 50 EMA {spy["e50"]:.2f}</small>', "10 EMA over the 20 and price over the 50 EMA.")
                 + card("breadth", "Full-stocks breadth: bullish cross of its 10 EMA",
                        f'{ov["market"]["breadth"]["pct"]:.0f}% <small>vs its 10-day average {ov["market"]["breadth"]["ema"]:.0f}%</small>',
-                       f"Bull list % = stocks with the 10 EMA over the 20 (S&amp;P 500 + Nasdaq 100). {LEG}", spark(mk, days))
+                       f"Bull list % = stocks with the 10 EMA over the 20 (every US-listed stock over $1 in the scan). {LEG}", spark(mk, days))
                 + '</div>')
 
     def sector_tiles():

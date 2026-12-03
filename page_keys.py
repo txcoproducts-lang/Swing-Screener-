@@ -76,7 +76,7 @@ def words(market):
                     cash="$1,000", year="365 days (coins trade every day)")
     return dict(crypto=False, u="stock", us="stocks", U="Stock", Us="Stocks", g="sector", gs="sectors", G="Sector",
                 Gs="Sectors", b="SPY", mk="S&amp;P 500", Mk="S&amp;P 500", mem="S&amp;P 500 stocks",
-                etf="its SPDR ETF", liq="S&amp;P 500 + Nasdaq 100 stocks over $10 averaging 1M+ shares a day",
+                etf="its SPDR ETF", liq="stocks over $10 averaging 1M+ shares a day, from every US-listed stock over $1",
                 cash="$5,000", year="252 trading days")
 
 
@@ -553,7 +553,7 @@ def ovtlyr_keys(heat_max=70):
           f"{heat_max} line dashed."),
         R("SPY buy signal", "Passes when SPY's 10 EMA is over its 20 EMA."),
         R("SPY bullish trend", "Passes when the 10 EMA is over the 20 and the price is over the 50 EMA."),
-        R(f"{ln('#14202e')}{ln('#e8890c')}{ln('#2f6fed')} Breadth", "The share of S&amp;P 500 + Nasdaq 100 stocks with the 10 EMA "
+        R(f"{ln('#14202e')}{ln('#e8890c')}{ln('#2f6fed')} Breadth", "The share of all the stocks in the scan (every US-listed stock over $1) with the 10 EMA "
           "over the 20 (black), its 5-day (orange) and 10-day (blue) averages. Passes when breadth is above its 10-day average."),
         U("When a card turns ✗, stop new Plan M buys and look at Plan ETF or SGOV. Breadth crossing back over the blue line is "
           "usually the first card to turn green again."))

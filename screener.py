@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Swing-trade screener + market breadth (S&P 500 + Nasdaq 100)
+Swing-trade screener + market breadth (every US-listed stock over $1; S&P 500 + Nasdaq 100 if that list fails)
 
 Windows setup (once): put this file, setup_windows.bat and run_screener.bat in one
 folder, then double-click setup_windows.bat. It installs the packages, runs the
@@ -13,7 +13,7 @@ Manual use:
 
 Tune your rules in the CFG block below (delta target, DTE, min volume, SMA vs EMA).
 """
-import argparse, datetime as dt, io, json, math, sys
+import argparse, datetime as dt, io, json, math, re, sys
 from collections import Counter
 from pathlib import Path
 import numpy as np
@@ -22,6 +22,8 @@ import pandas as pd
 # ----------------------------------------------------------------- settings
 CFG = dict(
     MIN_PRICE=10.0,          # ignore cheap stocks
+    UNIVERSE="all",          # "all" = every US-listed stock over LISTED_MIN (user, 2026-12-03); "index" = S&P 500 + Nasdaq 100 only
+    LISTED_MIN=1.0,          # the scan drops anything under $1 (user's rule); setups still need MIN_PRICE and MIN_AVG_VOL
     MIN_AVG_VOL=1_000_000,   # 20-day avg shares, liquidity for options
     LONG_MA_TYPE="SMA",      # "SMA" or "EMA" for the 150 / 200
     CROSS_DAYS=10,           # "50 recently crossed above 150" window
@@ -67,7 +69,56 @@ NAMES = {}   # ticker -> company name (S&P 500, from Wikipedia), for the search 
 NDX = set()  # Nasdaq 100 members, for the Market breadth tab's QQQ row
 
 
+NQ_SECTOR = {"Technology": "Information Technology", "Finance": "Financials", "Telecommunications": "Communication Services",
+             "Basic Materials": "Materials", "Health Care": "Health Care", "Consumer Discretionary": "Consumer Discretionary",
+             "Consumer Staples": "Consumer Staples", "Industrials": "Industrials", "Energy": "Energy", "Utilities": "Utilities",
+             "Real Estate": "Real Estate"}       # Nasdaq's sector names -> the GICS names the page uses; anything else = Other
+UNIVERSE_NOTE = "S&amp;P 500 + Nasdaq 100"   # what the scan holds, for the page's labels
+
+
+def _nasdaq_rows(url, **params):
+    """The rows of a Nasdaq.com data table (their public site API), wherever they sit in the JSON."""
+    import requests
+    j = requests.get(url, params=params, timeout=60, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+                     "Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
+                     "Referer": "https://www.nasdaq.com/"}).json()
+
+    def find(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("rows"), list):
+                return o["rows"]
+            for v in o.values():
+                r = find(v)
+                if r is not None:
+                    return r
+        return None
+    return find(j) or []
+
+
+def all_us_stocks():
+    """Every stock listed on the NYSE, Nasdaq and NYSE American (no ETFs, warrants, rights, units, preferreds or notes)
+    last trading at LISTED_MIN or more, with its sector and industry: Nasdaq's stock screener, one download."""
+    out = {}
+    for x in _nasdaq_rows("https://api.nasdaq.com/api/screener/stocks", tableonly="true", download="true"):
+        sym = str(x.get("symbol") or "").strip().upper()
+        if not re.fullmatch(r"[A-Z]{1,5}([./][A-Z]{1,2})?", sym):
+            continue
+        name = str(x.get("name") or "")
+        if re.search(r"\b(warrants?|rights?|units?|preferred|notes? due|debentures?|subordinated)\b", name, re.I):
+            continue
+        try:
+            px = float(str(x.get("lastsale") or "").replace("$", "").replace(",", ""))
+        except ValueError:
+            continue
+        if px < CFG["LISTED_MIN"]:
+            continue
+        out[re.sub(r"[./]", "-", sym)] = (NQ_SECTOR.get(str(x.get("sector") or "").strip(), "Other"),
+                                          str(x.get("industry") or "").strip(), name)
+    return out
+
+
 def get_universe():
+    global UNIVERSE_NOTE
     import requests
     hdr = {"User-Agent": "Mozilla/5.0"}
 
@@ -83,25 +134,51 @@ def get_universe():
     subs = dict(zip(tk, sp["GICS Sub-Industry"])) if "GICS Sub-Industry" in sp.columns else {}   # for industry strength
     syms = set(sectors)
     sp500 = set(sectors)                 # the breadth view counts S&P 500 stocks only
-    for t in tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
-        col = next((c for c in ("Ticker", "Symbol") if c in t.columns), None)
-        if col and len(t) > 50:
-            t[col] = t[col].astype(str).str.replace(".", "-", regex=False)
-            syms |= set(t[col])
-            NDX.update(t[col])
-            scol = next((c for c in t.columns if "Sector" in str(c) or "Industry" in str(c)), None)
-            if scol:
-                for tk, sec in zip(t[col], t[scol].astype(str)):
-                    sectors.setdefault(tk, ICB_TO_GICS.get(sec, sec))
-            ncol = next((c for c in ("Company", "Security") if c in t.columns), None)
-            if ncol:
-                for tk, nm in zip(t[col], t[ncol].astype(str)):
-                    NAMES.setdefault(tk, nm)
-            ucol = next((c for c in t.columns if "Sub" in str(c)), None)
-            if ucol:
-                for tk, sub in zip(t[col], t[ucol].astype(str)):
-                    subs.setdefault(tk, sub)
-            break
+    try:
+        for t in tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
+            col = next((c for c in ("Ticker", "Symbol") if c in t.columns), None)
+            if col and len(t) > 50:
+                t[col] = t[col].astype(str).str.replace(".", "-", regex=False)
+                syms |= set(t[col])
+                NDX.update(t[col])
+                scol = next((c for c in t.columns if "Sector" in str(c) or "Industry" in str(c)), None)
+                if scol:
+                    for tk, sec in zip(t[col], t[scol].astype(str)):
+                        sectors.setdefault(tk, ICB_TO_GICS.get(sec, sec))
+                ncol = next((c for c in ("Company", "Security") if c in t.columns), None)
+                if ncol:
+                    for tk, nm in zip(t[col], t[ncol].astype(str)):
+                        NAMES.setdefault(tk, nm)
+                ucol = next((c for c in t.columns if "Sub" in str(c)), None)
+                if ucol:
+                    for tk, sub in zip(t[col], t[ucol].astype(str)):
+                        subs.setdefault(tk, sub)
+                break
+    except Exception as e:
+        print("  Nasdaq 100 list from Wikipedia failed:", e)
+    if not NDX:                          # Wikipedia's table moved (it stopped loading in Oct 2026): Nasdaq's own list
+        try:
+            NDX.update(re.sub(r"[./]", "-", str(r.get("symbol") or "").strip().upper())
+                       for r in _nasdaq_rows("https://api.nasdaq.com/api/quote/list-type/nasdaq100"))
+            NDX.discard("")
+            syms |= NDX
+        except Exception as e:
+            print("  Nasdaq 100 list from Nasdaq.com failed:", e)
+    print(f"  S&P 500: {len(sp500)}, Nasdaq 100: {len(NDX)}")
+    if CFG["UNIVERSE"] == "all":         # every US-listed stock over $1 (user, 2026-12-03)
+        try:
+            us = all_us_stocks()
+            if len(us) < 2000:
+                raise ValueError(f"only {len(us)} stocks listed")
+            for t, (sec, ind, nm) in us.items():
+                sectors.setdefault(t, sec)        # S&P 500 stocks keep their GICS sector from Wikipedia
+                subs.setdefault(t, ind)
+                NAMES.setdefault(t, nm)
+            syms |= set(us)
+            UNIVERSE_NOTE = f"every US-listed stock over ${CFG['LISTED_MIN']:.0f}"
+            print(f"  all US-listed stocks over ${CFG['LISTED_MIN']:.0f}: {len(us)}")
+        except Exception as e:           # never lose the scan over it: fall back to the two indexes
+            print("  the all-US stock list failed, scanning S&P 500 + Nasdaq 100 only:", e)
     return sorted(syms), sectors, subs, sp500
 
 
@@ -569,6 +646,8 @@ def overbought(frames, sectors, br):
 
 def analyze(t, d):
     c = d["Close"]
+    if len(c) < 200 or c.iloc[-1] < CFG["MIN_PRICE"] or d["Volume"].iloc[-20:].mean() < CFG["MIN_AVG_VOL"]:
+        return None                       # quick out before the averages: most of the 5,000+ listed stocks aren't liquid
     e10, e20, e50 = ema(c, 10), ema(c, 20), ema(c, 50)
     lm = (lambda s, n: ema(s, n)) if CFG["LONG_MA_TYPE"] == "EMA" else (lambda s, n: s.rolling(n).mean())
     m150, m200 = lm(c, 150), lm(c, 200)
@@ -2859,7 +2938,7 @@ def render(picks, breadth, secb, df, asof, demo, charts=None, lists=None, earn=N
     paper_js = PAPER_JS.read_text(encoding="utf-8") if PAPER_JS.exists() else ""
     bt_sec, bt_js = bt_tab(picks)
     meta = (f'<span class="reg {rcls}">{reg}</span> ' if reg else "") + f"Data as of {dt.date.fromisoformat(asof):%a %b} {dt.date.fromisoformat(asof).day}, {asof[:4]}" + (f", {dt.datetime.strptime(live_at, '%H:%M') - dt.timedelta(hours=1):%-I:%M %p} CT (market open, so prices are not closes)" if live_at else ", 3:00 PM CT close") + " · " + (f"{n_sup} super · {n_reg} regular · {n_m} momentum · {n_p} pullback{f' · {n_ob} left out as overbought' if n_ob else ''} · stocks averaging 1M+ shares/day · "
-            "S&amp;P 500 + Nasdaq 100")
+            + UNIVERSE_NOTE)
     today = today_html(df, sws, spy, lists, ov, mkt_hot, meta)
     today += signals_card(sigh)
     pinfo = popup_info(df, sws, spy, mkt_hot, charts)
@@ -3337,6 +3416,10 @@ def main():
         frames = download_with_retry(tickers)
         if len(frames) < 0.8 * len(tickers):
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} tickers; not publishing a partial scan.")
+        cheap = [t for t, d in frames.items() if float(d["Close"].iloc[-1]) < CFG["LISTED_MIN"] and t not in sp500]
+        for t in cheap:                    # the user's rule: nothing under $1
+            del frames[t]
+        print(f"  dropped {len(cheap)} under ${CFG['LISTED_MIN']:.0f}")
     print(f"{len(frames)} tickers with enough history")
 
     breadth = build_breadth(frames)
