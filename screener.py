@@ -182,6 +182,24 @@ def get_universe():
     return sorted(syms), sectors, subs, sp500
 
 
+def fresh_yahoo(why=""):
+    """A new Yahoo session (cookie and crumb) for yfinance. With every US stock in the scan, the 5,000+ price downloads
+    get the shared session's crumb refused, and then every options and earnings lookup fails (2026-12-03). The price
+    downloads don't need a crumb, so they run on their own session and the lookups get a fresh one."""
+    try:
+        from yfinance.data import YfData
+        try:
+            from curl_cffi import requests as cr
+            yd = YfData(session=cr.Session(impersonate="chrome"))
+        except ImportError:
+            yd = YfData()
+        with yd._cookie_lock:
+            yd._crumb, yd._cookie = None, None
+        print(f"  new Yahoo session{' ' + why if why else ''}")
+    except Exception as e:                # never block the scan over it
+        print("  new Yahoo session failed:", e)
+
+
 def download(tickers, size=100):
     import time
     import yfinance as yf
@@ -3413,12 +3431,14 @@ def main():
         sp500 = set(frames)
     else:
         tickers, sectors, subs, sp500 = get_universe()
-        try:                               # get Yahoo's login crumb now: after 5,000+ price downloads Yahoo refuses a new one,
-            import yfinance as yf          # and the options and earnings lookups need it (they all failed on 2026-12-03)
-            print(f"  Yahoo crumb ready ({len(yf.Ticker('SPY').options)} SPY expiries)")
-        except Exception as e:
-            print("  Yahoo crumb failed:", e)
+        fresh_yahoo("for the price downloads")
         frames = download_with_retry(tickers)
+        fresh_yahoo("for the options and earnings lookups")
+        try:
+            import yfinance as yf
+            print(f"  Yahoo crumb check: {len(yf.Ticker('SPY').options)} SPY expiries")
+        except Exception as e:
+            print("  Yahoo crumb check failed:", e)
         if len(frames) < 0.8 * len(tickers):
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} tickers; not publishing a partial scan.")
         cheap = [t for t, d in frames.items() if float(d["Close"].iloc[-1]) < CFG["LISTED_MIN"] and t not in sp500]
