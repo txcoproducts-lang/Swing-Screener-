@@ -226,6 +226,21 @@ CSS = (".mbs{background:var(--card);border-radius:10px;padding:9px 12px;margin:8
        ".mbc1{height:230px}.mbc2{height:170px}.mbl{font-size:11px;color:var(--mut);margin:4px 0 0}"
        "@media(max-width:600px){.mbc1{height:200px}.mbc2{height:150px}}")
 
+# the chart / table styles the stock pages already have, for a page that doesn't (the OVTLYR page)
+PAGE_CSS = (".mb .hint,.mb .mut{color:var(--mut);font-size:12px}.mb .wn{color:#a87a00}.mb .up{color:var(--up);background:none}.mb .dn{color:var(--dn);background:none}"
+            ".mb h2{font-size:18px;margin:4px 0 6px}"
+            ".mb .bar button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:0 0 0 4px;font-size:13px;cursor:pointer}"
+            ".mb .bar button.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card))}"
+            ".mb .bar.blr{margin-left:auto}.mb .bln{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 6px}"
+            ".mb .blh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.mb .blh>b{font-size:13px}"
+            ".mb .blh select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}"
+            ".mb .blk{font-size:12px;color:var(--mut);margin:8px 0 4px;line-height:1.6;min-height:38px}.mb .blk b{color:var(--fg);font-variant-numeric:tabular-nums}"
+            ".mb .blk .li{display:inline-block;white-space:nowrap;margin-right:14px}.mb .blk .lk{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}"
+            ".mb .wrap{overflow-x:auto;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}"
+            ".mb table{border-collapse:collapse;white-space:nowrap;font-size:13px}.mb th,.mb td{padding:6px 9px;border-bottom:1px solid var(--line)}"
+            ".mb th{color:var(--mut);font-weight:600;background:var(--card)}.mb td:first-child,.mb th:first-child{position:sticky;left:0;background:var(--card);z-index:1}"
+            ".mb .mbs{border:1px solid var(--line)}")
+
 JS = r"""
 (function(){const el=document.getElementById('mbc');if(!el||!MB)return;
 const lg=document.getElementById('mbk'),sel=document.getElementById('mbg'),b1=el.querySelector('.mbc1'),b2=el.querySelector('.mbc2'),N=MB.t.length;

@@ -3614,7 +3614,7 @@ def main():
     if ov:                                 # the OVTLYR screener page (ovtlyr/): the deck's rules only
         try:
             import ovtlyr_page
-            n = ovtlyr_page.build(ov, out)
+            n = ovtlyr_page.build(ov, out, mb=mb, S=sys.modules[__name__])
             print(f"  OVTLYR page: {n['ready']} ready, {n['one']} one rule away, {n['rows']} stocks")
         except Exception as e:             # never block the scan on it
             import traceback

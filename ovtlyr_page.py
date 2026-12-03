@@ -88,7 +88,7 @@ def plan_data(ov):
     return secs, mchecks, all(c["ok"] for c in mchecks), etf, rows
 
 
-def build(ov, out_dir):
+def build(ov, out_dir, mb=None, S=None):
     """Write out_dir/ovtlyr/index.html from tonight's plan (ovtlyr_plan's dict, with hist and screen)."""
     secs, mchecks, m_ok, etf, rows = plan_data(ov)
     hist = ov.get("hist") or {}
@@ -282,7 +282,21 @@ def build(ov, out_dir):
                 + '<div class="hint" style="margin-top:12px">Stand-ins for OVTLYR\'s private data: heat = 14-day RSI; buy / sell signal = the 10 EMA '
                   'crossing over / under the 20; breadth = share of stocks with the 10 EMA over the 20, against its 10-day average.</div>')
 
-    tabs = [("today", "Today", page_today), ("market", "Market", page_market), ("sectors", "Sectors", page_sectors),
+    mb_html, mb_js, mb_css = "", "", ""
+    if mb and S is not None:               # the Market breadth tab, the same as the Stocks page's (user's ask, 2026-12-03)
+        try:
+            import market_breadth
+            h, data = market_breadth.html(S, mb)
+            mb_html = '<div class="mb">' + h + '</div>'
+            mb_css = market_breadth.CSS + market_breadth.PAGE_CSS
+            mb_js = (f"const OBL={S.CFG['OB_BREADTH']},OSL={S.CFG['OS_BREADTH']},PRL={S.CFG['PRIME_BREADTH']};const MB="
+                     + json.dumps(data, separators=(",", ":")) + ";" + market_breadth.JS
+                     + "document.querySelectorAll('nav.tabs a[data-t=mbreadth]').forEach(a=>a.addEventListener('click',()=>"
+                       "setTimeout(()=>{const b=document.querySelector('#mbc .blr button.on');if(b)b.click()},50)));")
+        except Exception as e:             # an extra; never block the page
+            print("  OVTLYR page market breadth failed:", e)
+    tabs = [("today", "Today", page_today), ("market", "Market", page_market)] + (
+        [("mbreadth", "Market breadth", lambda: mb_html)] if mb_html else []) + [("sectors", "Sectors", page_sectors),
             ("heat", "Heatmap", page_heat), ("stocks", "Stocks", page_stocks), ("etf", "Plan ETF", page_etf), ("rules", "Rules", page_rules)]
     nav = "".join(f'<a href="#{k}" data-t="{k}">{n}</a>' for k, n, _ in tabs)
     import page_keys
@@ -297,11 +311,13 @@ def build(ov, out_dir):
     body = "".join(f'<section class="tab" id="p-{k}" hidden>{with_key(k, f())}</section>' for k, _, f in tabs)
     when = (f'Prices at {dt.datetime.strptime(ov["live_at"], "%H:%M") - dt.timedelta(hours=1):%-I:%M %p} CT, {dt.date.fromisoformat(ov["asof"]):%a %b} {dt.date.fromisoformat(ov["asof"]).day} (not a close)' if ov.get("live_at") else f'Close of {dt.date.fromisoformat(ov["asof"]):%a %b} '
             f'{dt.date.fromisoformat(ov["asof"]).day}, 3:00 PM CT')
+    mb_tag = ('<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>'
+              f'<script>{mb_js}</script>') if mb_js else ""
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OVTLYR screener</title><style>{CSS}
-{page_keys.CSS}{search_info.CSS}</style></head><body><header><div class="hd"><span class="logo"><i></i>OVTLYR screener</span>
+{page_keys.CSS}{search_info.CSS}{mb_css}</style></head><body><header><div class="hd"><span class="logo"><i></i>OVTLYR screener</span>
 <nav class="sw" aria-label="Market"><a href="../">Stocks</a><a href="../crypto/">Crypto</a><a class="on" href="./" aria-current="page">OVTLYR</a><a href="../open/">Open</a></nav><form class="srch" action="../" method="get" role="search"><input name="q" placeholder="Search a ticker, sector or SPY" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="Search a ticker: opens it on the Stocks page with every signal"><button>Search</button><div class="sqd" role="listbox" hidden></div></form>
-<span class="asof">{when}</span></div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{JS}{search_info.OV_JS}</script></body></html>"""
+<span class="asof">{when}</span></div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{JS}{search_info.OV_JS}</script>{mb_tag}</body></html>"""
     d = Path(out_dir) / "ovtlyr"
     d.mkdir(parents=True, exist_ok=True)
     import dated                           # a date and time on every label (user's rule, 2026-11-15)
