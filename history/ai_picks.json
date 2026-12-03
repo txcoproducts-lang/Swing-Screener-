@@ -1,24 +1,6 @@
 {
- "as_of": "2026-11-30",
+ "as_of": "2026-12-02",
  "picks": [
-  {
-   "ticker": "MPC",
-   "added": "2026-10-02",
-   "price": 422.33,
-   "spy": 769.64
-  },
-  {
-   "ticker": "VLO",
-   "added": "2026-10-02",
-   "price": 406.3,
-   "spy": 769.64
-  },
-  {
-   "ticker": "BBY",
-   "added": "2026-11-12",
-   "price": 103.41,
-   "spy": 757.12
-  },
   {
    "ticker": "MRNA",
    "added": "2026-10-02",
@@ -26,40 +8,52 @@
    "spy": 769.64
   },
   {
-   "ticker": "DELL",
-   "added": "2026-10-02",
-   "price": 562.52,
-   "spy": 769.64
+   "ticker": "JEM",
+   "added": "2026-12-02",
+   "price": 31.94,
+   "spy": 738.86
   },
   {
-   "ticker": "PSX",
-   "added": "2026-10-15",
-   "price": 289.2,
-   "spy": 771.79
+   "ticker": "SLS",
+   "added": "2026-12-02",
+   "price": 16.67,
+   "spy": 738.86
   },
   {
-   "ticker": "OKTA",
-   "added": "2026-11-20",
-   "price": 191.46,
-   "spy": 689.81
+   "ticker": "CDNA",
+   "added": "2026-12-02",
+   "price": 87.01,
+   "spy": 738.86
   },
   {
-   "ticker": "HUM",
-   "added": "2026-11-20",
-   "price": 390.0,
-   "spy": 689.81
+   "ticker": "SG",
+   "added": "2026-12-02",
+   "price": 14.39,
+   "spy": 738.86
   },
   {
-   "ticker": "PANW",
-   "added": "2026-11-24",
-   "price": 352.99,
-   "spy": 718.78
+   "ticker": "NTSK",
+   "added": "2026-12-02",
+   "price": 28.32,
+   "spy": 738.86
   },
   {
-   "ticker": "VTRS",
-   "added": "2026-11-27",
-   "price": 20.2,
-   "spy": 728.32
+   "ticker": "LIND",
+   "added": "2026-12-02",
+   "price": 40.36,
+   "spy": 738.86
+  },
+  {
+   "ticker": "VIA",
+   "added": "2026-12-02",
+   "price": 47.66,
+   "spy": 738.86
+  },
+  {
+   "ticker": "TXG",
+   "added": "2026-12-02",
+   "price": 62.12,
+   "spy": 738.86
   }
  ],
  "closed": [
@@ -142,6 +136,96 @@
    "out": 337.39,
    "spy_out": 728.32,
    "why": "no longer passes the liquidity filter"
+  },
+  {
+   "ticker": "MPC",
+   "added": "2026-10-02",
+   "price": 422.33,
+   "spy": 769.64,
+   "dropped": "2026-12-02",
+   "out": 378.74,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "VLO",
+   "added": "2026-10-02",
+   "price": 406.3,
+   "spy": 769.64,
+   "dropped": "2026-12-02",
+   "out": 356.72,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "BBY",
+   "added": "2026-11-12",
+   "price": 103.41,
+   "spy": 757.12,
+   "dropped": "2026-12-02",
+   "out": 103.82,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "DELL",
+   "added": "2026-10-02",
+   "price": 562.52,
+   "spy": 769.64,
+   "dropped": "2026-12-02",
+   "out": 357.15,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "PSX",
+   "added": "2026-10-15",
+   "price": 289.2,
+   "spy": 771.79,
+   "dropped": "2026-12-02",
+   "out": 252.79,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "OKTA",
+   "added": "2026-11-20",
+   "price": 191.46,
+   "spy": 689.81,
+   "dropped": "2026-12-02",
+   "out": 210.34,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "HUM",
+   "added": "2026-11-20",
+   "price": 390.0,
+   "spy": 689.81,
+   "dropped": "2026-12-02",
+   "out": 432.21,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "PANW",
+   "added": "2026-11-24",
+   "price": 352.99,
+   "spy": 718.78,
+   "dropped": "2026-12-02",
+   "out": 404.58,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "VTRS",
+   "added": "2026-11-27",
+   "price": 20.2,
+   "spy": 728.32,
+   "dropped": "2026-12-02",
+   "out": 19.76,
+   "spy_out": 738.86,
+   "why": "fell out of the top 20"
   }
  ]
 }
