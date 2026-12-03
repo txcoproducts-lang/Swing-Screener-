@@ -206,8 +206,9 @@ if (!/crypto\/?$/.test(process.env.PAGE_URL)) for (const [name, vp] of [["deskto
   const errs = [];
   p.on("pageerror", e => errs.push("pageerror: " + e.message));
   await p.goto(process.env.PAGE_URL + "ovtlyr/?t=" + Date.now(), { waitUntil: "networkidle" });
-  for (const t of ["today", "market", "sectors", "heat", "stocks", "etf", "rules"]) {
-    await p.click(`nav.tabs a[data-t="${t}"]`); await p.waitForTimeout(200);
+  for (const t of ["today", "market", "mbreadth", "sectors", "heat", "stocks", "etf", "rules"]) {
+    if (!await p.$(`nav.tabs a[data-t="${t}"]`)) continue;
+    await p.click(`nav.tabs a[data-t="${t}"]`); await p.waitForTimeout(t === "mbreadth" ? 1200 : 200);
     await p.screenshot({ path: `${out}/${name}-7-ovtlyr-${t}.png`, fullPage: t !== "heat" && t !== "stocks" });
   }
   await p.click('nav.tabs a[data-t="stocks"]'); await p.click('#stk .chip[data-f="99"]');
