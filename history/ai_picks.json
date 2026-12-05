@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03",
+ "as_of": "2026-12-04",
  "picks": [
   {
    "ticker": "MRNA",
@@ -11,12 +11,6 @@
    "ticker": "SLS",
    "added": "2026-12-02",
    "price": 16.67,
-   "spy": 738.86
-  },
-  {
-   "ticker": "CDNA",
-   "added": "2026-12-02",
-   "price": 87.01,
    "spy": 738.86
   },
   {
@@ -48,6 +42,24 @@
    "added": "2026-12-03",
    "price": 55.97,
    "spy": 739.18
+  },
+  {
+   "ticker": "XERS",
+   "added": "2026-12-04",
+   "price": 18.94,
+   "spy": 728.08
+  },
+  {
+   "ticker": "TXG",
+   "added": "2026-12-04",
+   "price": 60.79,
+   "spy": 728.08
+  },
+  {
+   "ticker": "SN",
+   "added": "2026-12-04",
+   "price": 262.71,
+   "spy": 728.08
   }
  ],
  "closed": [
@@ -250,6 +262,16 @@
    "out": 59.69,
    "spy_out": 739.18,
    "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "CDNA",
+   "added": "2026-12-02",
+   "price": 87.01,
+   "spy": 738.86,
+   "dropped": "2026-12-04",
+   "out": 83.24,
+   "spy_out": 728.08,
+   "why": "no longer passes the liquidity filter"
   }
  ]
 }
