@@ -6,19 +6,11 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q yfinance pandas
       - run: |
-          python - <<'PY'
-          import yfinance as yf, pandas as pd
-          pd.set_option("display.width", 200)
-          for kw in [dict(period="10d", interval="1d", auto_adjust=True), dict(period="10d", interval="1d", auto_adjust=False),
-                     dict(period="2y", interval="1d", auto_adjust=True, group_by="ticker", threads=True)]:
-              d = yf.download(["SPY", "XLU", "XLK"], progress=False, **kw)
-              print(kw); print(d.tail(5).round(2).to_string()); print()
-          h = yf.download("SPY", period="5d", interval="5m", prepost=True, progress=False)
-          print(h.loc["2026-12-04 15:00":].head(20).round(2).to_string()); print(h.tail(15).round(2).to_string())
-          t = yf.Ticker("SPY"); print(t.fast_info.previous_close, t.fast_info.last_price, t.fast_info.open)
-          print(t.history(period="5d").round(2).to_string())
+          curl -sL "https://txcoproducts-lang.github.io/Swing-Screener-/open/?x=$RANDOM" -o p.html
+          python3 - <<'PY'
+          import re, html
+          s = open("p.html").read()
+          t = re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", s)))
+          print(t[:400]); i = t.find("S&P 500 SPY"); print(t[i-150:i+700])
           PY
