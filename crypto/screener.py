@@ -2805,6 +2805,13 @@ def main():
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} coins; not publishing a partial scan.")
         print("  missing:", ", ".join(sorted(set(tickers) - set(frames))) or "none")
         print("  Yahoo names:", ", ".join(f"{t}={n}" for t, n in sorted(YF.items()) if n != f"{t}-USD") or "all SYMBOL-USD")
+    vrep = None
+    if not a.demo:                         # the user's rule (2026-12-07): every price checked before anything is published
+        root = str(Path(__file__).resolve().parent.parent)   # (right day, not a stale copy, Coinbase / Binance agree)
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        import verify
+        vrep = verify.check_coins(sys.modules[__name__], frames, dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1))
     print(f"{len(frames)} coins with enough history")
 
     breadth = build_breadth(frames)
@@ -2862,6 +2869,9 @@ def main():
     except Exception as e:
         print("  breadth strips failed:", e)
     print(f"  charts for {len(charts)} of {len(SECTOR_ETF)} groups")
+    if vrep:                               # the numbers worked out from the checked prices (exits if they don't agree)
+        print("Checking the worked-out numbers...")
+        verify.check_results(sys.modules[__name__], vrep, frames, sp500, bh, df, etf_frames, group=MARKET)
 
     mb = None
     try:                                   # the Market breadth tab (user's ask, 2026-11-26): OVTLYR-style breadth stand-ins
@@ -2938,6 +2948,17 @@ def main():
             print(f"  rules beat holding the coin on {sum(x > 0 for x in e)} of {len(e)}, median {np.median(e):+.0f} points")
     except Exception as e:                 # extras; never block the scan
         print("  coin charts failed:", e)
+    if vrep:                               # the pop-up charts (a separate download) must show the checked prices
+        must = list(dict.fromkeys(list(picks.ticker[picks.has_setup]) + [BENCH]))
+        bad = verify.check_charts(vrep, out, frames, must)
+        if bad:
+            print(f"  chart files with other prices than the checked ones: {', '.join(bad)}; writing them again")
+            write_stock_charts(bad, out, False, frames, {}, bt_breadth(bh), groups)
+            bad = verify.check_charts(vrep, out, frames, must)
+        if bad:
+            verify.settle_charts(vrep, out, bad, [BENCH], len(must))
+        vrep.good(f"the pop-up charts of {BENCH}" + (f" and {len(must) - 1 - len(bad)} of {len(must) - 1} buy setups" if len(must) > 1 else "")
+                  + f" end on the checked {verify.md(vrep.day)} (UTC) prices" + (f" ({len(bad)} that didn't are left out: {', '.join(bad)})" if bad else ""))
     if ov:                                 # the OVTLYR screener links only the tickers that have a chart file
         ov["charted"] = [r[0] for r in ov.get("screen") or [] if (out / "data" / f"{r[0]}.json").exists()]
     for k in ("rules", "hold", "bench", "start"):
@@ -2968,6 +2989,11 @@ def main():
         print("  search failed:", e)
     html = render(picks, breadth, secb, df, asof, a.demo, charts, lists, {}, {}, None, ov, bh, sw, etf_frames.get(BENCH), sig, mb)
     html = dated.stamp(html, DL)
+    if vrep:                               # the green "Data checked" line, and the stamp the publish steps look for
+        man = vrep.manifest()
+        html = verify.add_line(html, man)
+        (out / "verify.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
+        print(f"Data check passed: {len(man['checks'])} checks, {len(man['left_out'])} coins left out ({man['token']})")
     (out / "latest.html").write_text(html, encoding="utf-8")
     picks.to_csv(out / f"screener_{asof}.csv", index=False)
     secb.round(1).to_csv(out / f"sectors_{asof}.csv", index=False)

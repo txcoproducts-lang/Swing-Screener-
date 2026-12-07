@@ -39,6 +39,11 @@ jobs:
       - name: Run the crypto screener
         run: python crypto/screener.py --out crypto-out
 
+      - name: Check the finished page against the checked data (nothing is saved or published if it doesn't match)
+        run: |
+          mkdir -p crypto-check && cp crypto-out/latest.html crypto-check/index.html && cp -r crypto-out/data crypto-check/ 2>/dev/null || true
+          python verify.py site --site crypto-check --manifest crypto-out/verify.json --pages index.html
+
       - name: Save daily files to crypto/history
         run: |
           mkdir -p crypto/history
@@ -93,3 +98,7 @@ jobs:
       - id: deploy
         if: steps.stock.outputs.ok
         uses: actions/deploy-pages@v4
+
+      - name: Check the live site shows the checked crypto page
+        if: steps.stock.outputs.ok
+        run: python verify.py live --url https://txcoproducts-lang.github.io/Swing-Screener-/crypto/ --manifest crypto-out/verify.json --pages index.html
