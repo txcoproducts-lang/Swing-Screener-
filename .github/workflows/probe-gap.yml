@@ -6,11 +6,17 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
       - run: |
-          curl -sL "https://txcoproducts-lang.github.io/Swing-Screener-/open/?x=$RANDOM" -o p.html
-          python3 - <<'PY'
-          import re, html
-          s = open("p.html").read()
-          t = re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", s)))
-          print(t[:400]); i = t.find("S&P 500 SPY"); print(t[i-150:i+700])
+          python - <<'PY'
+          import datetime as dt, pandas as pd, screener as S, open_page as O
+          today = pd.Timestamp.now(tz="America/New_York").date()
+          b = S.yf_batch(["SPY", "XLU", "XLK", "^VIX"], period="5d", interval="5m", prepost=False)
+          h = b["SPY"]; print(h.index.tz, h.head(3).round(2).to_string()); print(h[h.index.date == today].head(4).round(2).to_string())
+          print(O.intraday_today(list(S.SECTOR_ETF.values()) + ["^VIX"], today)["SPY"])
+          print(S.yf_batch(["SPY"], period="5d", interval="1d")["SPY"].tail(2).round(2).to_string())
           PY
