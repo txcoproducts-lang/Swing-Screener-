@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-04",
+ "as_of": "2026-12-07",
  "picks": [
   {
    "ticker": "MRNA",
@@ -14,12 +14,6 @@
    "spy": 738.86
   },
   {
-   "ticker": "SG",
-   "added": "2026-12-02",
-   "price": 14.39,
-   "spy": 738.86
-  },
-  {
    "ticker": "NTSK",
    "added": "2026-12-02",
    "price": 28.32,
@@ -30,18 +24,6 @@
    "added": "2026-12-02",
    "price": 40.36,
    "spy": 738.86
-  },
-  {
-   "ticker": "OKTA",
-   "added": "2026-12-03",
-   "price": 232.17,
-   "spy": 739.18
-  },
-  {
-   "ticker": "TENB",
-   "added": "2026-12-03",
-   "price": 55.97,
-   "spy": 739.18
   },
   {
    "ticker": "XERS",
@@ -60,6 +42,24 @@
    "added": "2026-12-04",
    "price": 262.71,
    "spy": 728.08
+  },
+  {
+   "ticker": "PAYS",
+   "added": "2026-12-07",
+   "price": 13.29,
+   "spy": 721.14
+  },
+  {
+   "ticker": "AMPL",
+   "added": "2026-12-07",
+   "price": 19.45,
+   "spy": 721.14
+  },
+  {
+   "ticker": "RSKD",
+   "added": "2026-12-07",
+   "price": 10.41,
+   "spy": 721.14
   }
  ],
  "closed": [
@@ -272,6 +272,36 @@
    "out": 83.24,
    "spy_out": 728.08,
    "why": "no longer passes the liquidity filter"
+  },
+  {
+   "ticker": "SG",
+   "added": "2026-12-02",
+   "price": 14.39,
+   "spy": 738.86,
+   "dropped": "2026-12-07",
+   "out": 13.39,
+   "spy_out": 721.14,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "OKTA",
+   "added": "2026-12-03",
+   "price": 232.17,
+   "spy": 739.18,
+   "dropped": "2026-12-07",
+   "out": 208.74,
+   "spy_out": 721.14,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "TENB",
+   "added": "2026-12-03",
+   "price": 55.97,
+   "spy": 739.18,
+   "dropped": "2026-12-07",
+   "out": 54.2,
+   "spy_out": 721.14,
+   "why": "fell out of the top 20"
   }
  ]
 }

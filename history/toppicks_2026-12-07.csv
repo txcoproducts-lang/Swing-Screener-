@@ -1,0 +1,38 @@
+list,rank,ticker,sector,close,rs,added,price,vol1,vol5,call_exp,call_dte,call_strike,call_delta,call_oi,call_quote,call_fits,call_premium,call_misses,ai_rank,why
+nu,1,PAYS,Information Technology,13.289999961853027,98,,,987894.0,5384394.0,,,,,,,,,,,
+nu,2,FRO,Consumer Discretionary,50.43000030517578,94,,,3401844.0,14273544.0,,,,,,,,,,,
+nu,3,LQDA,Health Care,62.900001525878906,84,,,1986751.0,9745851.0,,,,,,,,,,,
+nu,4,CSCO,Information Technology,110.63999938964844,72,,,24342508.0,124357908.0,2026-12-24,17.0,111.0,0.5138684023285488,27.0,live,0.0,3.875,oi,,
+nu,5,TTEK,Consumer Discretionary,38.0,69,,,1779287.0,9070587.0,,,,,,,,,,,
+nu,6,BGC,Financials,11.539999961853027,63,,,2600692.0,16234792.0,,,,,,,,,,,
+nu,7,TRI,Consumer Discretionary,109.87999725341797,60,,,865364.0,5210364.0,,,,,,,,,,,
+nu,8,VNO,Real Estate,35.9900016784668,59,,,2646015.0,10427015.0,,,,,,,,,,,
+nu,9,AMT,Real Estate,188.83999633789062,56,,,2104963.0,9313563.0,,,,,,,,,,,
+nu,10,META,Communication Services,650.5999755859375,54,,,15720058.0,66811158.0,2026-12-24,17.0,625.0,0.6693442594987926,776.0,live,2.0,41.975,,,
+nu,11,BBNX,Health Care,17.329999923706055,53,,,2667576.0,7901476.0,,,,,,,,,,,
+nu,12,ORI,Financials,39.75,46,,,992972.0,7123772.0,,,,,,,,,,,
+nu,13,KBR,Industrials,37.93000030517578,44,,,1114464.0,7353764.0,,,,,,,,,,,
+nu,14,PDD,Consumer Discretionary,86.68000030517578,37,,,7865884.0,34014884.0,,,,,,,,,,,
+nu,15,CNX,Energy,36.029998779296875,37,,,1693929.0,7666129.0,,,,,,,,,,,
+nu,16,AEM,Materials,179.6699981689453,35,,,1366965.0,10157065.0,2026-12-31,24.0,175.0,0.6148992715060961,31.0,live,0.0,11.8,oi,,
+nu,17,ZTS,Health Care,83.31999969482422,34,,,5277886.0,26544386.0,,,,,,,,,,,
+bo,1,OPCH,Health Care,31.40999984741211,82,,,2722266.0,9359066.0,,,,,,,,,,,
+bo,2,SLN,Health Care,19.950000762939453,99,,,684750.0,2496350.0,,,,,,,,,,,
+bo,3,PTC,Information Technology,196.1199951171875,87,,,1543025.0,5862625.0,,,,,,,,,,,
+bo,4,BRZE,Information Technology,46.599998474121094,96,,,1905291.0,13382191.0,,,,,,,,,,,
+bo,5,SGRY,Health Care,26.149999618530273,97,,,1219769.0,6353269.0,,,,,,,,,,,
+bo,6,VRNS,Information Technology,49.779998779296875,92,,,4870931.0,30278731.0,,,,,,,,,,,
+bo,7,CZR,Consumer Discretionary,29.450000762939453,59,,,2815026.0,11819926.0,,,,,,,,,,,
+bo,8,OUT,Real Estate,32.91999816894531,79,,,694162.0,5013262.0,,,,,,,,,,,
+bo,9,PHG,Health Care,30.489999771118164,72,,,758315.0,4134815.0,2027-01-15,39.0,30.0,0.6104244245063871,706.0,live,0.0,1.275,dte,,
+bo,10,DHR,Health Care,233.3000030517578,70,,,2667311.0,12517411.0,,,,,,,,,,,
+ai,1,MRNA,Health Care,258.3900146484375,99,2026-10-02,190.01,5591311.0,38489011.0,2026-12-31,24.0,255.0,0.572912759094242,348.0,live,0.0,24.875,oi,1.0,+84% in 3 months and +914% in 12; 4% below its 52-week high; strong industry (Biotechnology)
+ai,2,SLS,Health Care,17.270000457763672,99,2026-12-02,16.67,7837124.0,48877624.0,,,,,,,,,,2.0,+24% in 3 months and +893% in 12; 10% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,3,XERS,Health Care,18.84000015258789,99,2026-12-04,18.94,2437166.0,12920966.0,,,,,,,,,,4.0,+122% in 3 months and +180% in 12; 1% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,4,NTSK,Information Technology,34.959999084472656,99,2026-12-02,28.32,13640061.0,79943261.0,2027-01-15,39.0,35.0,0.5579912503510086,3924.0,live,0.0,3.7,dte,5.0,+144% in 3 months and +78% in 12; 6% below its 52-week high; strong industry (Computer Software: Prepackaged Software)
+ai,5,LIND,Consumer Discretionary,40.43000030517578,98,2026-12-02,40.36,3557800.0,21041600.0,,,,,,,,,,11.0,+52% in 3 months and +238% in 12; at its 52-week high; strong industry (Transportation Services)
+ai,6,PAYS,Information Technology,13.289999961853027,98,2026-12-07,13.29,987894.0,5384394.0,,,,,,,,,,13.0,+3% in 3 months and +149% in 12; 15% below its 52-week high
+ai,7,SN,Consumer Discretionary,264.2300109863281,98,2026-12-04,262.71,1425613.0,27132213.0,2027-01-15,39.0,240.0,0.7445091407367633,784.0,live,0.0,32.7,dte,14.0,+51% in 3 months and +148% in 12; at its 52-week high
+ai,8,AMPL,Information Technology,19.450000762939453,98,2026-12-07,19.45,2134613.0,12320313.0,,,,,,,,,,15.0,+55% in 3 months and +77% in 12; 1% below its 52-week high; strong industry (Computer Software: Prepackaged Software)
+ai,9,RSKD,Consumer Discretionary,10.40999984741211,98,2026-12-07,10.41,1775453.0,10843953.0,,,,,,,,,,16.0,+69% in 3 months and +116% in 12; 2% below its 52-week high
+ai,10,TXG,Industrials,59.66999816894531,98,2026-12-04,60.79,1115460.0,9531660.0,,,,,,,,,,17.0,-9% in 3 months and +229% in 12; 39% below its 52-week high; strong industry (Biotechnology: Laboratory Analytical Instruments)
