@@ -3454,6 +3454,10 @@ def main():
         for t in cheap:                    # the user's rule: nothing under $1
             del frames[t]
         print(f"  dropped {len(cheap)} under ${CFG['LISTED_MIN']:.0f}")
+    vrep = None
+    if not a.demo:                         # the user's rule (2026-12-07): every price checked before anything is published
+        import verify                      # (right day, not a stale copy, Nasdaq.com agrees); exits if it doesn't check out
+        vrep = verify.check_stocks(sys.modules[__name__], frames, sp500)
     print(f"{len(frames)} tickers with enough history")
 
     breadth = build_breadth(frames)
@@ -3526,6 +3530,9 @@ def main():
     except Exception as e:
         print("  breadth strips failed:", e)
     print(f"  charts for {len(charts)} of {len(SECTOR_ETF)} sectors")
+    if vrep:                               # the numbers worked out from the checked prices (exits if they don't agree)
+        print("Checking the worked-out numbers...")
+        verify.check_results(sys.modules[__name__], vrep, frames, sp500, bh, df, etf_frames)
 
     vix = None
     try:
@@ -3641,6 +3648,18 @@ def main():
             print(f"  rules beat holding the stock on {sum(x > 0 for x in e)} of {len(e)}, median {np.median(e):+.0f} points")
     except Exception as e:                 # extras; never block the scan
         print("  stock charts failed:", e)
+    if vrep:                               # the pop-up charts (a separate download) must show the checked prices
+        must = list(picks.ticker[picks.has_setup]) + list(SECTOR_ETF.values())
+        known = {**frames, **etf_frames}
+        bad = verify.check_charts(vrep, out, known, must)
+        if bad:
+            print(f"  chart files with other prices than the checked ones: {', '.join(bad)}; writing them again")
+            write_stock_charts(bad, out, False, frames, bt_breadth(bh), groups)
+            bad = verify.check_charts(vrep, out, known, must)
+        if bad:
+            verify.settle_charts(vrep, out, bad, list(SECTOR_ETF.values()), len(must))
+        vrep.good(f"the pop-up charts of {int(picks.has_setup.sum()) - len(bad)} of {int(picks.has_setup.sum())} buy setups, SPY and the sector ETFs end on the checked {verify.md(vrep.day)} prices"
+                  + (f" ({len(bad)} that didn't are left out: {', '.join(bad)})" if bad else ""))
     if ov:                                 # the OVTLYR screener links only the tickers that have a chart file
         ov["charted"] = [r[0] for r in ov.get("screen") or [] if (out / "data" / f"{r[0]}.json").exists()]
     for k in ("rules", "hold", "spy", "start"):
@@ -3683,6 +3702,15 @@ def main():
         print("  signal changes failed:", e)
     html = render(picks, breadth, secb, df, asof, a.demo, charts, lists, earn, calls, live_at, ov, bh, sw, etf_frames.get("SPY"), vix, sig, etf_frames, sigh, mb)
     html = dated.stamp(html, DL)
+    if vrep:                               # the green "Data checked" line, and the stamp the publish steps look for
+        man = vrep.manifest(charts={t: json.dumps(json.loads((out / "data" / f"{t}.json").read_text(encoding="utf-8"))["D"]["c"][-1])
+                                    for t in SECTOR_ETF.values() if (out / "data" / f"{t}.json").exists()})   # checked above
+        html = verify.add_line(html, man)
+        ovf = out / "ovtlyr" / "index.html"
+        if ovf.exists():
+            ovf.write_text(verify.add_line(ovf.read_text(encoding="utf-8"), man), encoding="utf-8")
+        (out / "verify.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
+        print(f"Data check passed: {len(man['checks'])} checks, {len(man['left_out'])} stocks left out ({man['token']})")
     (out / "latest.html").write_text(html, encoding="utf-8")
     (out / f"screener_{asof}.html").write_text(html, encoding="utf-8")
     picks.drop(columns=["opt"]).to_csv(out / f"screener_{asof}.csv", index=False)
