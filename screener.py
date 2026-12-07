@@ -3260,15 +3260,15 @@ document.addEventListener('pointerdown',e=>{{if(!e.target.closest('.hmc'))off()}
 const box=el.querySelector('.blc'),lg=document.getElementById('blk'),sel=document.getElementById('blg'),N=BL.t.length;
 if(!window.LightweightCharts){{box.hidden=true;lg.textContent='The chart could not load (chart library blocked).';return}}
 const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();let g=0,span=63;
-const c=LightweightCharts.createChart(box,{{autoSize:true,localization:{{locale:'en-US',priceFormatter:v=>+v.toFixed(1)+'%'}},
+const c=LightweightCharts.createChart(box,{{autoSize:true,localization:{{locale:'en-US',priceFormatter:v=>(v===OBL?'OB ':v===OSL?'OS ':'')+(+v.toFixed(1))+'%'}},
 layout:{{background:{{color:'transparent'}},textColor:V('--mut'),fontSize:11,attributionLogo:false}},grid:{{vertLines:{{visible:false}},horzLines:{{color:V('--line')}}}},
 rightPriceScale:{{borderVisible:false,scaleMargins:{{top:0.1,bottom:0.1}}}},timeScale:{{borderVisible:false,lockVisibleTimeRangeOnResize:true}},
 crosshair:{{horzLine:{{visible:false,labelVisible:false}}}},handleScroll:false,handleScale:false}});
 const line=col=>c.addLineSeries({{color:col,lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerRadius:4}});
 const s10=line(V('--b10')),s5=line(V('--b5')),sr=line(V('--fg'));          // Rising drawn last, on top
 sr.createPriceLine({{price:50,color:V('--mut'),lineWidth:1,lineStyle:2,axisLabelVisible:false}});
-sr.createPriceLine({{price:OBL,color:V('--dn'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'overbought'}});
-sr.createPriceLine({{price:OSL,color:V('--dn'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'oversold'}});
+sr.createPriceLine({{price:OBL,color:V('--dn'),lineWidth:1,lineStyle:2,axisLabelVisible:true}});
+sr.createPriceLine({{price:OSL,color:V('--dn'),lineWidth:1,lineStyle:2,axisLabelVisible:true}});
 // keep both lines in view, with a little room past them
 sr.applyOptions({{autoscaleInfoProvider:o=>{{const r=o();if(!r||!r.priceRange)return r;
 r.priceRange.minValue=Math.min(r.priceRange.minValue,OSL-5);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,OBL+5);return r}}}});

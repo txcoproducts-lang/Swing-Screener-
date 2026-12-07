@@ -249,10 +249,10 @@ const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).
 const opt=fmt=>({autoSize:true,localization:{locale:'en-US',priceFormatter:fmt},layout:{background:{color:'transparent'},textColor:V('--mut'),fontSize:11,attributionLogo:false},
 grid:{vertLines:{visible:false},horzLines:{color:V('--line')}},rightPriceScale:{borderVisible:false,minimumWidth:56,scaleMargins:{top:0.08,bottom:0.08}},
 timeScale:{borderVisible:false,lockVisibleTimeRangeOnResize:true},crosshair:{horzLine:{visible:false,labelVisible:false}},handleScroll:false,handleScale:false});
-const c1=LightweightCharts.createChart(b1,opt(v=>+v.toFixed(1)+'%')),c2=LightweightCharts.createChart(b2,opt(v=>Math.abs(Math.round(v)).toLocaleString('en-US')));
+const c1=LightweightCharts.createChart(b1,opt(v=>(v===OBL?'OB ':v===OSL?'OS ':'')+(+v.toFixed(1))+'%')),c2=LightweightCharts.createChart(b2,opt(v=>Math.abs(Math.round(v)).toLocaleString('en-US')));
 const L=(c,col,w)=>c.addLineSeries({color:col,lineWidth:w||2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerRadius:3});
 const s50=L(c1,'#e0a020'),s20=L(c1,'#e8762b'),sb=L(c1,V('--up'),2.5);
-[[OSL,V('--dn'),'oversold'],[50,V('--mut'),''],[PRL,V('--mut'),''],[OBL,V('--dn'),'overbought']].forEach(([p,col,t])=>sb.createPriceLine({price:p,color:col,lineWidth:1,lineStyle:2,axisLabelVisible:!!t,title:t}));
+[[OSL,V('--dn'),'oversold'],[50,V('--mut'),''],[PRL,V('--mut'),''],[OBL,V('--dn'),'overbought']].forEach(([p,col,t])=>sb.createPriceLine({price:p,color:col,lineWidth:1,lineStyle:2,axisLabelVisible:!!t}));
 sb.applyOptions({autoscaleInfoProvider:o=>{const r=o();if(!r||!r.priceRange)return r;r.priceRange.minValue=Math.min(r.priceRange.minValue,0);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,OBL+5);return r}});
 const hu=c2.addHistogramSeries({priceLineVisible:false,lastValueVisible:false,base:0}),hd=c2.addHistogramSeries({priceLineVisible:false,lastValueVisible:false,base:0});
 const au=L(c2,'#7b3fe4',2),ad=L(c2,'#7b3fe4',2);
