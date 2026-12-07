@@ -569,7 +569,7 @@ def demo():
 # Right at the open Yahoo's daily download can still carry a copy of the last trading day's bar dated today (on Mon Dec 7
 # 2026 at 9:35 AM NY SPY's "today" row had Friday's open 734.11, so the page showed a +0.8% gap when SPY opened -0.4% at
 # 724.86). A row whose open, high and low all equal the day before is such a copy: download it again, then build it from
-# today's 5-minute bars, and if it still isn't real leave today's bar out for that ticker.
+# today's 5-minute bars (only as a last resort), and if it still isn't real leave today's bar out for that ticker.
 def _stale(d, today):
     if len(d) < 2 or d.index[-1].date() != today:
         return False
@@ -595,12 +595,11 @@ def intraday_today(tickers, today):
     return out
 
 
-def fix_today(frames, today, what, intraday_all=False):
-    """Make sure every ticker's bar dated today is today's real bar (see above). Changes frames in place."""
+def fix_today(frames, today, what):
+    """Make sure every ticker's bar dated today is today's real bar (see above). Changes frames in place. The daily bar
+    is kept whenever it is real, because its open is the official opening price; the first 5-minute bar's open can be off
+    by a few tenths of a percent (Dec 7: SPY 723.27 vs the official 724.86)."""
     import time
-    if intraday_all:                       # the ETFs and the VIX: few tickers, so always take today's bar from 5-minute bars
-        for t, r in intraday_today([t for t, d in frames.items() if d.index[-1].date() == today], today).items():
-            frames[t] = _put_today(frames[t], r)
     stale = [t for t, d in frames.items() if _stale(d, today)]
     print(f"{what}: {len(stale)} of {len(frames)} have a copy of the last bar as today's bar", flush=True)
     for _ in range(3):
@@ -637,7 +636,7 @@ def main():
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} tickers; not publishing a partial page.")
         etfs = S.yf_batch(list(S.SECTOR_ETF.values()) + ["^VIX"], period="2y", interval="1d")   # ^VIX for the overnight changes
         today = nowny.date()
-        fix_today(etfs, today, "ETFs", intraday_all=True)
+        fix_today(etfs, today, "ETFs")
         fix_today(frames, today, "Stocks")
     preview = False
     if sum(d.index[-1].date() == today for d in frames.values()) < 0.5 * len(frames):
