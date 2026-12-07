@@ -141,6 +141,17 @@ jobs:
         if: steps.site.outputs.ok
         uses: actions/deploy-pages@v4
 
+      - name: Check the live Open page shows the checked page
+        if: steps.site.outputs.ok
+        run: |
+          want=$(grep -o 'Data checked [^<]*' open-out/open/index.html | head -1 || true)
+          [ -z "$want" ] && { echo "No check line on this page (a preview or a republished older page)"; exit 0; }
+          for i in $(seq 1 30); do
+            curl -s "https://txcoproducts-lang.github.io/Swing-Screener-/open/?v=$(date +%s)" | grep -qF "$want" && { echo "Live: $want"; exit 0; }
+            sleep 30
+          done
+          echo "::error::The live Open page doesn't show the checked page"; exit 1
+
       - name: Start the wait for the next open
         if: always() && (github.event_name == 'schedule' || inputs.wait)
         env:

@@ -665,9 +665,41 @@ def check_data(frames, etfs, today, nowny):
     real = sum(d.index[-1].date() == today and not _stale(d, today) for d in frames.values())
     if real < 0.9 * n:
         probs.append(f"stocks: only {real:,} of {n:,} have a real bar for {today}")
+    # a second, independent source (2026-12-07, the user's "double and triple check" rule): Nasdaq.com's own latest
+    # trade for SPY and the sector ETFs, and for 40 stocks picked at random (a feed-wide problem shows up there)
+    import random
+    import verify as V
+    nq_bad, nq_none = [], []
+    for t in tick:
+        d = etfs.get(t)
+        if d is None or not len(d):
+            continue
+        p, _, _ = V.nasdaq_last(t, "etf")
+        if p is None:
+            nq_none.append(t)
+        elif V.pct(d.Close.iloc[-1], p) > LAST_TOL:
+            nq_bad.append(f"{t} {d.Close.iloc[-1]:.2f} vs Nasdaq.com {p:.2f}")
+    if nq_none:
+        probs.append(f"Nasdaq.com has no latest price for {', '.join(nq_none)}")
+    if nq_bad:
+        probs.append("latest price disagrees with Nasdaq.com: " + ", ".join(nq_bad))
+    pool = sorted(t for t, d in frames.items() if d.index[-1].date() == today and not _stale(d, today))
+    smp = random.Random(today.toordinal()).sample(pool, min(40, len(pool)))
+    sm_ok = sm_bad = 0
+    for t in smp:
+        p, _, _ = V.nasdaq_last(t)
+        if p is None:
+            continue
+        if V.pct(frames[t].Close.iloc[-1], p) <= 2.0:      # minutes apart at the busiest time of day
+            sm_ok += 1
+        else:
+            sm_bad += 1
+    if sm_ok + sm_bad < 20 or sm_bad > 0.15 * (sm_ok + sm_bad):
+        probs.append(f"stocks vs Nasdaq.com: {sm_ok} of {sm_ok + sm_bad} random stocks' latest prices match (Nasdaq.com answered for {sm_ok + sm_bad} of 40)")
     ct = nowny.tz_convert("America/Chicago")
     summary = (f"Data checked {ct:%a %b} {ct.day} {ct:%-I:%M %p} CT: SPY and the 11 sector ETFs' open, last close and latest price "
-               f"match Yahoo's 5-minute prices; {real:,} of {n:,} stocks have real prices for {today:%a %b} {today.day}")
+               f"match Yahoo's 5-minute prices, and their latest prices match Nasdaq.com; {sm_ok} of {sm_ok + sm_bad} random stocks' "
+               f"latest prices match Nasdaq.com (within 2%); {real:,} of {n:,} stocks have real prices for {today:%a %b} {today.day}")
     return probs, summary
 
 
