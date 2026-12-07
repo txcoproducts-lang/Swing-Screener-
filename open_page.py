@@ -89,7 +89,7 @@ PILL = {"Still rising": "p-up", "Turned up": "p-up", "Turned down": "p-dn", "Sti
 pill = lambda s: f'<span class="pill {PILL.get(s, "p-n")}">{esc(s)}</span>'
 
 
-def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False):
+def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False, check=None):
     now_f, prev_f = split(frames, today)
     if len(now_f) < 0.5 * len(frames):
         return None
@@ -517,7 +517,7 @@ def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False)
 <title>Market open</title><style>{OP.CSS}
 {K.CSS}{CSS}</style></head><body><header><div class="hd"><span class="logo"><i></i>Market open</span>
 <nav class="sw" aria-label="Market"><a href="../">Stocks</a><a href="../crypto/">Crypto</a><a href="../ovtlyr/">OVTLYR</a><a class="on" href="./" aria-current="page">Open</a></nav>
-<span class="asof">{esc(when)}</span></div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{OP.JS.replace("'today'", "'summary'")}{JS}</script></body></html>"""
+<span class="asof">{esc(when)}</span>{f'<span class="asof chk">✓ {esc(check)}</span>' if check else ""}</div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{OP.JS.replace("'today'", "'summary'")}{JS}</script></body></html>"""
     d = Path(out_dir) / "open"
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(doc, encoding="utf-8")
@@ -527,7 +527,7 @@ def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False)
 
 CSS = """.ixr{cursor:pointer}.ixr:hover td{background:rgba(0,0,0,.03)}.ixa{color:var(--mut);display:inline-block;transition:transform .15s}.ixr.open .ixa{transform:rotate(90deg)}
 .ixd>td{background:#f7f8fa;padding:6px 8px 10px!important;white-space:normal!important}.ixt{width:100%;font-size:12.5px}.ixt th,.ixt td{background:transparent}
-.g2>*,.steps>*{min-width:0}.card.newc{border:2px solid var(--up);background:#f7fdfa}
+.asof.chk{display:block;color:var(--up)}.g2>*,.steps>*{min-width:0}.card.newc{border:2px solid var(--up);background:#f7fdfa}
 .gtag{font-size:10px;font-weight:800;color:var(--up);background:var(--upbg);border-radius:6px;padding:0 4px;margin-left:3px;vertical-align:1px}.gtag.ot{color:var(--fg);background:rgba(0,0,0,.06)}.chgs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chg h3{gap:6px}
 .cl{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid var(--line);font-size:13px}.cl:first-of-type{border-top:0}
 .cl i{font-style:normal;font-weight:800;width:14px;flex:none;text-align:center}.cg{color:var(--up)}.cb{color:var(--dn)}.cn{color:var(--mut)}
@@ -620,6 +620,57 @@ def fix_today(frames, today, what):
         frames[t] = frames[t].iloc[:-1]
 
 
+# ---- check the data before publishing (user's standing rule, 2026-12-07: "always double check everything before you put
+# it into the open tab; make sure it has updated first"). SPY and the 11 sector ETFs are checked against Yahoo's own
+# 5-minute prices, a second source: today's open, the last close and the latest price must all agree, and the latest
+# price must be recent. Stocks: most must have a real bar for today (not a copy of the last one). If a check fails the run
+# waits and downloads again; if it still fails, nothing is published.
+OPEN_TOL, CLOSE_TOL, LAST_TOL = 0.6, 0.3, 0.6      # % allowed between the daily bar and the 5-minute bars (Dec 7: SPY open 0.22% apart)
+FRESH_MIN = 20                                        # the latest 5-minute price must be at most this many minutes old
+
+
+def check_data(frames, etfs, today, nowny):
+    """-> (problems, summary). problems is empty when everything checks out."""
+    probs = []
+    tick = list(S.SECTOR_ETF.values())
+    five = S.yf_batch(tick, period="5d", interval="5m", prepost=False)
+    for t in tick:
+        d, h = etfs.get(t), five.get(t)
+        if d is None or len(d) < 2 or d.index[-1].date() != today:
+            probs.append(f"{t}: no daily bar for {today}"); continue
+        if _stale(d, today):
+            probs.append(f"{t}: daily bar for {today} is a copy of the day before"); continue
+        if h is None or not len(h):
+            probs.append(f"{t}: no 5-minute prices"); continue
+        h = h.tz_convert(NY) if h.index.tz is not None else h.tz_localize(NY)
+        h = h[(h.index.hour * 60 + h.index.minute >= 570) & (h.index.hour < 16)]
+        ht, hp = h[h.index.date == today], h[h.index.date < today]
+        prev_day = d.index[-2].date()
+        if not len(ht) or not len(hp):
+            probs.append(f"{t}: 5-minute prices missing for {today} or the day before"); continue
+        if hp.index[-1].date() != prev_day:
+            probs.append(f"{t}: last close is dated {prev_day}, 5-minute prices say {hp.index[-1].date()}"); continue
+        diff = lambda a, b: abs(float(a) / float(b) - 1) * 100
+        if diff(d.Close.iloc[-2], hp.Close.iloc[-1]) > CLOSE_TOL:
+            probs.append(f"{t}: {prev_day} close {d.Close.iloc[-2]:.2f} vs 5-minute {hp.Close.iloc[-1]:.2f}")
+        if diff(d.Open.iloc[-1], ht.Open.iloc[0]) > OPEN_TOL:
+            probs.append(f"{t}: open {d.Open.iloc[-1]:.2f} vs 5-minute {ht.Open.iloc[0]:.2f}")
+        if diff(d.Close.iloc[-1], ht.Close.iloc[-1]) > LAST_TOL:
+            probs.append(f"{t}: latest {d.Close.iloc[-1]:.2f} vs 5-minute {ht.Close.iloc[-1]:.2f}")
+        cut = min(nowny, nowny.normalize() + pd.Timedelta(hours=16))   # after 4 PM NY the last bar is the close
+        age = (cut - ht.index[-1]).total_seconds() / 60 - 5            # a 5-minute bar is stamped at its start
+        if age > FRESH_MIN:
+            probs.append(f"{t}: latest 5-minute price is {age:.0f} minutes old")
+    n = len(frames)
+    real = sum(d.index[-1].date() == today and not _stale(d, today) for d in frames.values())
+    if real < 0.9 * n:
+        probs.append(f"stocks: only {real:,} of {n:,} have a real bar for {today}")
+    ct = nowny.tz_convert("America/Chicago")
+    summary = (f"Data checked {ct:%a %b} {ct.day} {ct:%-I:%M %p} CT: SPY and the 11 sector ETFs' open, last close and latest price "
+               f"match Yahoo's 5-minute prices; {real:,} of {n:,} stocks have real prices for {today:%a %b} {today.day}")
+    return probs, summary
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="open-out")
@@ -639,6 +690,23 @@ def main():
         fix_today(etfs, today, "ETFs")
         fix_today(frames, today, "Stocks")
     preview = False
+    check = None
+    if not a.demo and sum(d.index[-1].date() == today for d in frames.values()) >= 0.5 * len(frames):
+        import time
+        for i in range(8):                       # up to ~16 minutes of waiting for the data to catch up
+            nowny = pd.Timestamp.now(tz=NY)
+            probs, check = check_data(frames, etfs, today, nowny)
+            if not probs:
+                print("Data check passed:", check, flush=True)
+                break
+            print(f"Data check failed (try {i + 1} of 8):", *probs, sep="\n  ", flush=True)
+            if i == 7:
+                sys.exit("The data still doesn't check out; not publishing the Open page.")
+            time.sleep(120)
+            new = S.yf_batch(list(S.SECTOR_ETF.values()) + ["^VIX"], period="2y", interval="1d")
+            etfs.update(new)
+            fix_today(etfs, today, "ETFs")
+            fix_today(frames, today, "Stocks")
     if sum(d.index[-1].date() == today for d in frames.values()) < 0.5 * len(frames):
         if not a.any_day:
             print(f"No trading bar for {today} yet (a holiday, or the market isn't open): the Open page is left as it was.")
@@ -647,7 +715,7 @@ def main():
         preview = True
         print(f"Preview: no bar for {nowny.date()}, using {today} as today.")
     at = None if preview else nowny.tz_convert("America/Chicago")
-    r = build(frames, etfs, sectors, subs, sp500, today, a.out, at, preview)
+    r = build(frames, etfs, sectors, subs, sp500, today, a.out, at, preview, check)
     print("Open page:", r)
 
 
