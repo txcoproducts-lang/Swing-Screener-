@@ -565,6 +565,62 @@ def demo():
     return out, etfs, sectors, subs, set(out), today.date()
 
 
+# ---- today's bar must be really today's (fix of 2026-12-07)
+# Right at the open Yahoo's daily download can still carry a copy of the last trading day's bar dated today (on Mon Dec 7
+# 2026 at 9:35 AM NY SPY's "today" row had Friday's open 734.11, so the page showed a +0.8% gap when SPY opened -0.4% at
+# 724.86). A row whose open, high and low all equal the day before is such a copy: download it again, then build it from
+# today's 5-minute bars, and if it still isn't real leave today's bar out for that ticker.
+def _stale(d, today):
+    if len(d) < 2 or d.index[-1].date() != today:
+        return False
+    a, b = d.iloc[-1], d.iloc[-2]
+    return all(np.isclose(float(a[c]), float(b[c]), rtol=0, atol=1e-6) for c in ("Open", "High", "Low"))
+
+
+def _put_today(d, row):
+    row = pd.DataFrame([row], index=[d.index[-1]])[d.columns]
+    return pd.concat([d.iloc[:-1], row]) if d.index[-1].date() == row.index[0].date() else d
+
+
+def intraday_today(tickers, today):
+    """Today's bar so far, from today's regular-session 5-minute bars: {ticker: {Open, High, Low, Close, Volume}}."""
+    out = {}
+    for t, h in S.yf_batch(list(tickers), period="5d", interval="5m", prepost=False).items():
+        if h.index.tz is not None:
+            h = h.tz_convert(NY)
+        h = h[(h.index.date == today) & (h.index.hour * 60 + h.index.minute >= 9 * 60 + 30)]
+        if len(h):
+            out[t] = dict(Open=float(h.Open.iloc[0]), High=float(h.High.max()), Low=float(h.Low.min()),
+                          Close=float(h.Close.iloc[-1]), Volume=float(h.Volume.sum()))
+    return out
+
+
+def fix_today(frames, today, what, intraday_all=False):
+    """Make sure every ticker's bar dated today is today's real bar (see above). Changes frames in place."""
+    import time
+    if intraday_all:                       # the ETFs and the VIX: few tickers, so always take today's bar from 5-minute bars
+        for t, r in intraday_today([t for t, d in frames.items() if d.index[-1].date() == today], today).items():
+            frames[t] = _put_today(frames[t], r)
+    stale = [t for t, d in frames.items() if _stale(d, today)]
+    print(f"{what}: {len(stale)} of {len(frames)} have a copy of the last bar as today's bar", flush=True)
+    for _ in range(3):
+        if not stale:
+            break
+        time.sleep(60)
+        for t, d in S.yf_batch(stale, period="5d", interval="1d").items():
+            if len(d) and d.index[-1].date() == today and not _stale(d, today):
+                frames[t] = _put_today(frames[t], d.iloc[-1].to_dict())
+        stale = [t for t in stale if _stale(frames[t], today)]
+        print(f"  after a fresh download: {len(stale)} still stale", flush=True)
+    if stale:
+        for t, r in intraday_today(stale, today).items():
+            frames[t] = _put_today(frames[t], r)
+        stale = [t for t in stale if _stale(frames[t], today)]
+        print(f"  after 5-minute bars: {len(stale)} still stale, left without today's bar", flush=True)
+    for t in stale:
+        frames[t] = frames[t].iloc[:-1]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="open-out")
@@ -581,6 +637,8 @@ def main():
             sys.exit(f"Only got data for {len(frames)} of {len(tickers)} tickers; not publishing a partial page.")
         etfs = S.yf_batch(list(S.SECTOR_ETF.values()) + ["^VIX"], period="2y", interval="1d")   # ^VIX for the overnight changes
         today = nowny.date()
+        fix_today(etfs, today, "ETFs", intraday_all=True)
+        fix_today(frames, today, "Stocks")
     preview = False
     if sum(d.index[-1].date() == today for d in frames.values()) < 0.5 * len(frames):
         if not a.any_day:
