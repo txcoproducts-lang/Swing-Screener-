@@ -629,6 +629,12 @@ OPEN_TOL, CLOSE_TOL, LAST_TOL = 0.6, 0.3, 0.6      # % allowed between the daily
 FRESH_MIN = 20                                        # the latest 5-minute price must be at most this many minutes old
 
 
+def liquid(d, today):
+    """A stock the screener can list (price and 20-day volume before today, the screener's own cutoffs)."""
+    p = d[d.index.date < today]
+    return len(p) >= 200 and p.Close.iloc[-1] >= S.CFG["MIN_PRICE"] and p.Volume.iloc[-20:].mean() >= S.CFG["MIN_AVG_VOL"]
+
+
 def check_data(frames, etfs, today, nowny):
     """-> (problems, summary). problems is empty when everything checks out."""
     probs = []
@@ -661,10 +667,14 @@ def check_data(frames, etfs, today, nowny):
         age = (cut - ht.index[-1]).total_seconds() / 60 - 5            # a 5-minute bar is stamped at its start
         if age > FRESH_MIN:
             probs.append(f"{t}: latest 5-minute price is {age:.0f} minutes old")
-    n = len(frames)
-    real = sum(d.index[-1].date() == today and not _stale(d, today) for d in frames.values())
-    if real < 0.9 * n:
-        probs.append(f"stocks: only {real:,} of {n:,} have a real bar for {today}")
+    # Dec 8, 2026: at 9:35 AM NY about 1,000 thinly traded stocks have not traded yet, so they have no bar for today and
+    # the whole-list count failed every try. The count that matters is the stocks the screener can list (liquid ones).
+    liq = [t for t, d in frames.items() if liquid(d, today)]
+    has = lambda t: frames[t].index[-1].date() == today and not _stale(frames[t], today)
+    n, nl = len(frames), len(liq)
+    real, real_l = sum(has(t) for t in frames), sum(has(t) for t in liq)
+    if real_l < 0.95 * nl:
+        probs.append(f"stocks: only {real_l:,} of {nl:,} liquid stocks have a real bar for {today}")
     # a second, independent source (2026-12-07, the user's "double and triple check" rule): Nasdaq.com's own latest
     # trade for SPY and the sector ETFs, and for 40 stocks picked at random (a feed-wide problem shows up there)
     import random
@@ -683,23 +693,28 @@ def check_data(frames, etfs, today, nowny):
         probs.append(f"Nasdaq.com has no latest price for {', '.join(nq_none)}")
     if nq_bad:
         probs.append("latest price disagrees with Nasdaq.com: " + ", ".join(nq_bad))
-    pool = sorted(t for t, d in frames.items() if d.index[-1].date() == today and not _stale(d, today))
+    # 40 liquid stocks at random: Yahoo's price downloaded again right now, side by side with Nasdaq.com's (Dec 8: the
+    # first download was up to 16 minutes old by the last try, and the prices had moved on)
+    pool = sorted(t for t in liq if has(t))
     smp = random.Random(today.toordinal()).sample(pool, min(40, len(pool)))
+    fresh = S.yf_batch(smp, period="1d", interval="1m", prepost=False)
     sm_ok = sm_bad = 0
     for t in smp:
         p, _, _ = V.nasdaq_last(t)
-        if p is None:
+        y = fresh.get(t)
+        if p is None or y is None or not len(y):
             continue
-        if V.pct(frames[t].Close.iloc[-1], p) <= 2.0:      # minutes apart at the busiest time of day
+        if V.pct(y.Close.iloc[-1], p) <= 1.0:
             sm_ok += 1
         else:
             sm_bad += 1
-    if sm_ok + sm_bad < 20 or sm_bad > 0.15 * (sm_ok + sm_bad):
-        probs.append(f"stocks vs Nasdaq.com: {sm_ok} of {sm_ok + sm_bad} random stocks' latest prices match (Nasdaq.com answered for {sm_ok + sm_bad} of 40)")
+    if sm_ok + sm_bad < 20 or sm_bad > 0.1 * (sm_ok + sm_bad):
+        probs.append(f"stocks vs Nasdaq.com: {sm_ok} of {sm_ok + sm_bad} random liquid stocks' latest prices match (both answered for {sm_ok + sm_bad} of 40)")
     ct = nowny.tz_convert("America/Chicago")
     summary = (f"Data checked {ct:%a %b} {ct.day} {ct:%-I:%M %p} CT: SPY and the 11 sector ETFs' open, last close and latest price "
-               f"match Yahoo's 5-minute prices, and their latest prices match Nasdaq.com; {sm_ok} of {sm_ok + sm_bad} random stocks' "
-               f"latest prices match Nasdaq.com (within 2%); {real:,} of {n:,} stocks have real prices for {today:%a %b} {today.day}")
+               f"match Yahoo's 5-minute prices, and their latest prices match Nasdaq.com; {sm_ok} of {sm_ok + sm_bad} random liquid stocks' "
+               f"latest prices match Nasdaq.com (within 1%); {real_l:,} of {nl:,} liquid stocks ({real:,} of {n:,} in all) "
+               f"have traded by {ct:%-I:%M %p} CT on {today:%a %b} {today.day}")
     return probs, summary
 
 
@@ -737,6 +752,11 @@ def main():
             time.sleep(120)
             new = S.yf_batch(list(S.SECTOR_ETF.values()) + ["^VIX"], period="2y", interval="1d")
             etfs.update(new)
+            miss = [t for t, d in frames.items() if d.index[-1].date() != today and liquid(d, today)]
+            if miss:                             # liquid stocks with no bar yet: download them again
+                got = S.yf_batch(miss, period="2y", interval="1d")
+                frames.update({t: d for t, d in got.items() if len(d) >= 200})
+                print(f"  downloaded {len(miss)} liquid stocks again, {sum(got[t].index[-1].date() == today for t in got)} now have a bar", flush=True)
             fix_today(etfs, today, "ETFs")
             fix_today(frames, today, "Stocks")
     if sum(d.index[-1].date() == today for d in frames.values()) < 0.5 * len(frames):
