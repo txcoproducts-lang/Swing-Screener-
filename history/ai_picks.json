@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07",
+ "as_of": "2026-12-08",
  "picks": [
   {
    "ticker": "MRNA",
@@ -38,12 +38,6 @@
    "spy": 728.08
   },
   {
-   "ticker": "SN",
-   "added": "2026-12-04",
-   "price": 262.71,
-   "spy": 728.08
-  },
-  {
    "ticker": "PAYS",
    "added": "2026-12-07",
    "price": 13.29,
@@ -60,6 +54,12 @@
    "added": "2026-12-07",
    "price": 10.41,
    "spy": 721.14
+  },
+  {
+   "ticker": "SG",
+   "added": "2026-12-08",
+   "price": 13.5,
+   "spy": 724.36
   }
  ],
  "closed": [
@@ -301,6 +301,16 @@
    "dropped": "2026-12-07",
    "out": 54.2,
    "spy_out": 721.14,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "SN",
+   "added": "2026-12-04",
+   "price": 262.71,
+   "spy": 728.08,
+   "dropped": "2026-12-08",
+   "out": 254.95,
+   "spy_out": 724.36,
    "why": "fell out of the top 20"
   }
  ]
