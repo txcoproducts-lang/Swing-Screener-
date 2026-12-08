@@ -1,9 +1,13 @@
 name: Nightly screener
 
 on:
+  # The Clock workflow starts this at 5:00 PM New York on market days and re-runs it if the page didn't publish.
+  # GitHub's schedules below fire hours late, so they are backups only: they run just when the live page is behind the
+  # newest close, and never while the market is open (that would build the page from half a day's prices).
   schedule:
-    # 22:15 UTC Mon-Fri = 5:15 PM Central in summer, 4:15 PM Central in winter
     - cron: "15 22 * * 1-5"
+    - cron: "30 1 * * 2-6"
+    - cron: "0 11 * * 2-6"
   workflow_dispatch: {}      # lets you run it any time from the Actions tab
 
 permissions:
@@ -17,11 +21,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
+      - id: g
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          why=$(python3 health.py need stocks); echo "Backup schedule: $why"
+          [ "$why" = "run" ] && echo "go=1" >> "$GITHUB_OUTPUT" || echo "go=0" >> "$GITHUB_OUTPUT"
+
   run:
+    needs: gate
+    if: needs.gate.outputs.go == '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -47,8 +66,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow crypto-nightly.yml --status success --limit 1 --json databaseId -q '.[0].databaseId' || true)
-          [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" -n crypto-site -D site/crypto || echo "No crypto page files found; publishing the stock page alone."
+          # the newest crypto run that made a page (uploaded only after its checks passed, so a run that failed later counts)
+          for run in $(gh run list -R "$GITHUB_REPOSITORY" --workflow crypto-nightly.yml --limit 15 --json databaseId,status -q '.[] | select(.status == "completed") | .databaseId' || true); do
+            rm -rf site/crypto; gh run download "$run" -R "$GITHUB_REPOSITORY" -n crypto-site -D site/crypto 2>/dev/null && break
+          done; [ -f site/crypto/index.html ] || echo "No crypto page files found; publishing the stock page alone."
           for orun in $(gh run list -R "$GITHUB_REPOSITORY" --workflow open.yml --status success --limit 20 --json databaseId -q '.[].databaseId' || true); do
             gh run download "$orun" -R "$GITHUB_REPOSITORY" -n open-site -D site/open 2>/dev/null && break   # the waiting runs have no page; take the newest that does
           done; [ -f site/open/index.html ] || echo "No Open page files found yet."
@@ -74,7 +95,27 @@ jobs:
         with:
           path: site
           retention-days: 7    # the crypto workflow republishes this with the crypto page, weekends too
+      # GitHub Pages sometimes answers "Fetching artifact metadata failed" / "No artifacts named github-pages" (the
+      # nightly lost Nov 23, Nov 27 and Dec 7 to it, the crypto page Nov 23, Nov 24 and Dec 3): try again, up to 4 times.
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 180
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy3.outcome == 'failure'
+        run: sleep 600
       - id: deploy
+        if: steps.deploy3.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Check the live site shows the checked pages
