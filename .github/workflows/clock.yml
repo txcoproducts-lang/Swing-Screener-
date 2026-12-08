@@ -1,0 +1,78 @@
+name: Clock
+
+# Starts the other workflows on time. GitHub's own schedules fire hours late on this repo (Nov 9 - Dec 8 2026 the
+# 4:15 PM CT nightly ran 2 to 23 hours late and the 30-minute paper runs fired about twice a day), so this workflow
+# keeps its own clock, the same way the Open rundown does: each run covers the next 5.5 hours (health.py plan()),
+# starts each job when it is due, then starts the next Clock run for the 5.5 hours after that. Only one runs at a time.
+#   - Paper trading and Crypto paper trading: every 30 minutes, 10:05 AM - 5:35 PM New York (market days / every day)
+#   - Nightly screener: 5:00 PM New York on market days; again at 6:15, 7:30, 9:00, 11:00 PM and 6:00, 8:30 AM if the
+#     live Stocks page still doesn't have that day's close (and no run is going)
+#   - Crypto screener: 00:30 UTC daily; again at 1:45, 3:00, 5:00, 8:00, 12:00 UTC if the live Crypto page is behind
+# The schedule below only restarts the chain if it ever breaks.
+# To stop it: Actions tab -> Clock -> "..." -> Disable workflow, and cancel the running run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "Chain use: Unix time this run's window starts (blank = now)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "*/20 * * * *"     # watchdog only: restarts the chain if no Clock run is going
+
+permissions:
+  contents: read
+  actions: write               # to start the other workflows and the next Clock run
+
+jobs:
+  watchdog:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restart the chain if it broke
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          going=$(gh run list -R "$GITHUB_REPOSITORY" --workflow clock.yml --event workflow_dispatch --limit 10 --json status \
+                  -q '[.[] | select(.status != "completed")] | length')
+          if [ "${going:-0}" = "0" ]; then
+            echo "::warning::No Clock run was going; starting a new chain now."
+            gh workflow run clock.yml -R "$GITHUB_REPOSITORY"
+          else
+            echo "The Clock chain is running."
+          fi
+
+  clock:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency:
+      group: clock-chain
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the workflows that are due in this window
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          START: ${{ inputs.start }}
+        run: |
+          start=${START:-$(date +%s)}
+          now=$(date +%s); [ "$start" -gt "$now" ] && start=$now
+          [ $(( now - start )) -gt 3600 ] && start=$(( now - 3600 ))      # a late start catches up at most an hour
+          until=$(( now + 19800 ))                                          # 5.5 hours
+          python3 health.py clock --start "$start" --until "$until"
+          echo "until=$until" >> "$GITHUB_ENV"
+      - name: Start the next Clock run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          next=${until:-$(date +%s)}
+          for i in 1 2 3 4 5 6; do
+            gh workflow run clock.yml -R "$GITHUB_REPOSITORY" -f start="$next" && exit 0
+            sleep $(( i * 20 ))
+          done
+          echo "::error::Could not start the next Clock run; the watchdog schedule will restart the chain."
+          exit 1
