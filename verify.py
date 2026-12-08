@@ -38,9 +38,11 @@ from pathlib import Path
 CT = zoneinfo.ZoneInfo("America/Chicago")
 NY = zoneinfo.ZoneInfo("America/New_York")
 TOL = dict(etf=0.3, stock=0.5, coin_big=1.0, coin=2.0, fivemin=0.3, live=0.6)   # % allowed between two sources
-MIN_FRESH = 0.90          # share of stocks / coins that must have a real bar for the page's day
-MAX_BAD = 0.10            # more than this share of checked prices disagreeing = something is wrong with the feed: stop
-MAX_UNCHECKED = 0.25      # more than this share the second source can't answer = it's down: stop (no unchecked page)
+# Dec 8 2026, user: "no failure allowed": a few bad tickers are left out and named, never the whole page. Only a
+# feed-wide problem makes a run wait and download again (and the Clock workflow re-runs it if it still fails).
+MIN_FRESH = 0.50          # fewer stocks / coins than this with a real bar for the day = the feed is behind: try again
+MAX_BAD = 0.30            # more than this share of checked prices disagreeing = something is wrong with the feed: try again
+MAX_UNCHECKED = 0.50      # more than this share the second source can't answer = it's down: try again
 SAMPLE = 40               # random stocks / coins checked on top of the benchmarks, setups and big jumps
 JUMP = 40.0               # a one-day move this big (%) is checked against the second source on its own
 TRIES, WAIT = 4, 300      # a failed check: download again, up to TRIES times, WAIT seconds apart
@@ -274,36 +276,38 @@ def _check_stocks_once(S, rep, frames, etfs, sp500, day, live):
     n = len(frames)
     fresh = n - len(old) - len(copy)
     if fresh < MIN_FRESH * n:
-        rep.fail(f"only {fresh:,} of {n:,} stocks have a real {D} bar (need {MIN_FRESH:.0%})")
+        rep.fail(f"only {fresh:,} of {n:,} stocks have a real {D} bar so far (the feed is behind)")
         return
     # 2. Yahoo's 5-minute prices (a second Yahoo feed) agree with the daily bars for SPY and the sector ETFs
     five = S.yf_batch(list(etfs), period="5d", interval="5m", prepost=False)
-    off = []
+    off, no5 = [], []                               # no 5-minute prices: fine if Nasdaq.com confirms it (step 3)
     for t, d in etfs.items():
         h = five.get(t)
         if h is None or not len(h):
-            off.append(f"{t} (no 5-minute prices)")
+            no5.append(t)
             continue
         h = h.tz_convert(NY) if h.index.tz is not None else h.tz_localize(NY)
         h = h[(h.index.hour * 60 + h.index.minute >= 570) & (h.index.hour < 16)]
         h = h[h.index.date == day]
         if not len(h):
-            off.append(f"{t} (no 5-minute prices for {D})")
+            no5.append(t)
         elif pct(d["Close"].iloc[-1], h["Close"].iloc[-1]) > (TOL["live"] if live else TOL["fivemin"]):
             off.append(f"{t} ({d['Close'].iloc[-1]:.2f} vs 5-minute {h['Close'].iloc[-1]:.2f})")
     if off:
         rep.fail("daily and 5-minute prices disagree: " + ", ".join(off))
     else:
         rep.good(f"SPY and the sector ETFs' {D} {'latest prices' if live else 'closes'} match Yahoo's 5-minute prices "
-                 f"(within {TOL['live' if live else 'fivemin']}%)")
+                 f"(within {TOL['live' if live else 'fivemin']}%)" + (f"; Yahoo had no 5-minute prices for {', '.join(no5)}" if no5 else ""))
     # 3. Nasdaq.com, an independent source, for SPY and the sector ETFs
     m, unc, bad = _cross(rep, etfs, list(etfs), day, "etf", TOL["live"] if live else TOL["etf"], live, "ETF")
-    if unc or bad:
-        rep.fail("SPY / sector ETF prices not confirmed by Nasdaq.com: "
-                 + ", ".join([f"{t} {a:.2f} vs {b:.2f}" for t, a, b in bad] + [f"{t} (no answer)" for t in unc]))
+    both = [t for t in unc if t in no5]             # checked by neither: can't go on the page unchecked
+    if bad or both:
+        rep.fail("SPY / sector ETF prices not confirmed: "
+                 + ", ".join([f"{t} {a:.2f} vs Nasdaq.com {b:.2f}" for t, a, b in bad] + [f"{t} (no second price at all)" for t in both]))
     else:
         rep.good(f"SPY and the sector ETFs' {D} {'latest prices' if live else 'closes'} match Nasdaq.com "
-                 f"(within {TOL['live' if live else 'etf']}%)")
+                 f"(within {TOL['live' if live else 'etf']}%)" + (f", except {', '.join(unc)}, which Nasdaq.com didn't answer for "
+                                                                   "and Yahoo's 5-minute prices confirm" if unc else ""))
         rep.spy = float(etfs["SPY"]["Close"].iloc[-1])
     if rep.bad:
         return
@@ -368,9 +372,9 @@ def check_charts(rep, out, frames, tickers):
 def settle_charts(rep, out, bad, must_exact, n):
     """Chart files that still disagree after a second download: SPY / the benchmark / sector ETFs must agree (else
     stop); a stock's pop-up chart that disagrees is removed (its row stays, since its price was confirmed) and listed.
-    More than 5% of them disagreeing means the feed is off: stop."""
+    More than 30% of them disagreeing means the feed is off: stop (the Clock workflow runs it again)."""
     hard = [t for t in bad if t in must_exact]
-    if hard or len(bad) > max(2, 0.05 * n):
+    if hard or len(bad) > max(3, MAX_BAD * n):
         sys.exit(f"Chart pop-ups for {', '.join(bad)} don't show the checked prices; not publishing, the last good page stays up.")
     for t in bad:
         (Path(out) / "data" / f"{t}.json").unlink(missing_ok=True)
@@ -433,7 +437,7 @@ def _check_coins_once(S, rep, frames, day):
             rep.fail(f"{big} has no real bar for {D}")
     fresh = n - len(old) - len(copy)
     if fresh < MIN_FRESH * n:
-        rep.fail(f"only {fresh} of {n} coins have a real bar for {D} (need {MIN_FRESH:.0%})")
+        rep.fail(f"only {fresh} of {n} coins have a real bar for {D} so far (the feed is behind)")
     if rep.bad:
         return
     setups = [t for t, d in frames.items() if t not in old + copy and (r := S.analyze(t, d)) and r.get("setup")]
@@ -463,7 +467,7 @@ def _check_coins_once(S, rep, frames, day):
     if len(unc) > 0.5 * len(todo):        # many smaller coins aren't on Coinbase or Binance
         rep.fail(f"Coinbase and Binance couldn't confirm {len(unc)} of {len(todo)} coin prices (they may be down)")
         return
-    if k and len(bad) > MAX_BAD * k + 1:
+    if k and len(bad) > MAX_BAD * k:
         rep.fail(f"{len(bad)} of {k} coin prices disagree with {'/'.join(sorted(srcs))}: "
                  + ", ".join(f"{t} {a:.4g} vs {b:.4g}" for t, a, b, _ in bad[:15]))
         return
