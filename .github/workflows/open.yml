@@ -23,6 +23,9 @@ on:
         default: false
   schedule:
     - cron: "0 9 * * 1-5"      # backup starter only
+    - cron: "50 14 * * 1-5"    # backups (Dec 8 2026, user: no missed days): if the live Open page isn't for today by
+    - cron: "50 15 * * 1-5"    # then (9:50 / 10:50 AM New York in winter), build it right away
+    - cron: "50 16 * * 1-5"
 
 permissions:
   contents: read
@@ -31,7 +34,7 @@ permissions:
   actions: write               # to fetch the other pages' files and start the next run
 
 concurrency:
-  group: open-rundown-${{ (github.event_name == 'workflow_dispatch' && !inputs.wait) && 'by-hand' || 'chain' }}   # a hand run doesn't queue behind the waiting one
+  group: open-rundown-${{ ((github.event_name == 'workflow_dispatch' && !inputs.wait) || (github.event_name == 'schedule' && github.event.schedule != '0 9 * * 1-5')) && 'by-hand' || 'chain' }}   # hand runs and backups don't queue behind the waiting one
   cancel-in-progress: false
 
 jobs:
@@ -46,6 +49,7 @@ jobs:
         env:
           WAIT: ${{ github.event_name == 'schedule' || inputs.wait }}
           EVENT: ${{ github.event_name }}
+          BACKUP: ${{ github.event_name == 'schedule' && github.event.schedule != '0 9 * * 1-5' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$WAIT" != "true" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -56,9 +60,19 @@ jobs:
           ny = zoneinfo.ZoneInfo("America/New_York"); now = d.datetime.now(ny)
           t = now.replace(hour=9, minute=35, second=0, microsecond=0)
           if os.environ["EVENT"] == "schedule" and now.weekday() < 5 and t <= now < t + d.timedelta(minutes=3): print(0); raise SystemExit
+          if os.environ["BACKUP"] == "true":
+              if not (now.weekday() < 5 and t + d.timedelta(minutes=5) <= now < now.replace(hour=16, minute=0)): print(-1); raise SystemExit
+              import re, urllib.request, time      # a backup start: build now unless the live page is already today's
+              try:
+                  page = urllib.request.urlopen(f"https://txcoproducts-lang.github.io/Swing-Screener-/open/?v={int(time.time())}", timeout=30).read().decode()
+              except Exception:
+                  page = ""
+              m = re.search(r'name="open-day" content="([0-9-]+)"', page)
+              print(0 if not m or m.group(1) != now.date().isoformat() or 'id="stale-run"' in page else -1); raise SystemExit
           t = t if now < t else t + d.timedelta(days=1)
           while t.weekday() >= 5: t += d.timedelta(days=1)
           print(int((t.astimezone(d.timezone.utc) - now.astimezone(d.timezone.utc)).total_seconds()))')
+          if [ "$secs" = "-1" ]; then echo "Backup check: the live Open page is already today's (or it's outside market hours)."; echo "go=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "next open run in $secs seconds"
           if [ "$secs" -gt 19800 ]; then          # more than 5.5 hours: wait part of it, then hand over to a new run
             sleep $(( secs - 3600 < 18900 ? secs - 3600 : 18900 ))
@@ -91,8 +105,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BY_HAND: ${{ github.event_name == 'workflow_dispatch' && !inputs.wait }}
           PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+        id: build
         run: |
-          python open_page.py --out open-out
+          # User's rule (Dec 8 2026): the Open page must publish every trading day, checked. If the checks still fail after
+          # the script's own tries, the last checked page goes up with a red "Not updated" banner (day, time, why), and
+          # this workflow starts itself again until a checked page is live (until 4 PM New York).
+          set +e; python open_page.py --out open-out; rc=$?; set -e
+          if [ $rc -ne 0 ]; then
+            echo "failed=1" >> "$GITHUB_OUTPUT"
+            [ -f open-out/failed.json ] || python3 -c 'import json,datetime as d,zoneinfo as z; n=d.datetime.now(z.ZoneInfo("America/Chicago")); json.dump(dict(day=d.datetime.now(z.ZoneInfo("America/New_York")).date().isoformat(), at=f"{n:%a %b} {n.day} {n:%-I:%M %p} CT", why=["the build stopped with an error (see the Actions log)"]), open("open-out/failed.json","w"))'
+            rm -rf open-out/open
+            for r in $(gh run list -R "$GITHUB_REPOSITORY" --workflow open.yml --status success --limit 30 --json databaseId -q '.[].databaseId'); do
+              gh run download "$r" -R "$GITHUB_REPOSITORY" -n open-site -D open-out/open 2>/dev/null && { echo "Last checked Open page: run $r"; break; }
+            done
+            [ -f open-out/open/index.html ] && python open_page.py --mark-stale open-out/open/index.html open-out/failed.json
+            exit 0
+          fi
           # started by hand on a day with no trading yet: publish the newest Open page again (the site needs it back after a
           # deploy that left it out); with none saved, build a preview from the last trading day
           if [ "$PREVIEW" = "true" ] && [ ! -f open-out/open/index.html ]; then
@@ -125,7 +153,7 @@ jobs:
           echo "ok=1" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
-        if: steps.site.outputs.ok
+        if: steps.site.outputs.ok && !steps.build.outputs.failed
         with:
           name: open-site
           path: open-out/open
@@ -142,7 +170,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Check the live Open page shows the checked page
-        if: steps.site.outputs.ok
+        if: steps.site.outputs.ok && !steps.build.outputs.failed
         run: |
           want=$(grep -o 'Data checked [^<]*' open-out/open/index.html | head -1 || true)
           [ -z "$want" ] && { echo "No check line on this page (a preview or a republished older page)"; exit 0; }
@@ -152,8 +180,22 @@ jobs:
           done
           echo "::error::The live Open page doesn't show the checked page"; exit 1
 
+      - name: Not checked yet - try again in a few minutes (until 4 PM New York)
+        if: steps.build.outputs.failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(TZ=America/New_York date +%H%M)" -lt 1600 ]; then
+            sleep 120
+            gh workflow run open.yml -R "$GITHUB_REPOSITORY" -f wait=false
+            echo "::error::The Open page didn't pass its checks; the last checked page is up with a Not updated banner, and a new try has started."
+          else
+            echo "::error::The Open page didn't pass its checks by 4 PM New York; the last checked page is up with a Not updated banner."
+          fi
+          exit 1
+
       - name: Start the wait for the next open
-        if: always() && (github.event_name == 'schedule' || inputs.wait)
+        if: always() && (github.event.schedule == '0 9 * * 1-5' || inputs.wait)
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run open.yml -R "$GITHUB_REPOSITORY" -f wait=true

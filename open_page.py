@@ -513,11 +513,11 @@ def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False,
     tabs = [(k, lbl, dated(h)) for k, lbl, h in tabs]
     body = "".join(f'<section class="tab" id="p-{k}" hidden>{h}</section>' for k, _, h in tabs)
     when = f'{"Preview: " if preview else ""}{OPN} vs {CL} · prices as of {NOW}' + (" (that day's close)" if preview else "")
-    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="open-day" content="{today.isoformat()}"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market open</title><style>{OP.CSS}
 {K.CSS}{CSS}</style></head><body><header><div class="hd"><span class="logo"><i></i>Market open</span>
 <nav class="sw" aria-label="Market"><a href="../">Stocks</a><a href="../crypto/">Crypto</a><a href="../ovtlyr/">OVTLYR</a><a class="on" href="./" aria-current="page">Open</a></nav>
-<span class="asof">{esc(when)}</span>{f'<span class="asof chk">✓ {esc(check)}</span>' if check else ""}</div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{OP.JS.replace("'today'", "'summary'")}{JS}</script></body></html>"""
+<span class="asof">{esc(when)}</span>{f'<span class="asof chk">✓ {esc(check)}</span>' if check else ""}</div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{OP.JS.replace("'today'", "'summary'")}{JS}{STALE_JS}</script></body></html>"""
     d = Path(out_dir) / "open"
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(doc, encoding="utf-8")
@@ -525,7 +525,21 @@ def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False,
                 sectors_rising=len(still) + len(tup))
 
 
-CSS = """.ixr{cursor:pointer}.ixr:hover td{background:rgba(0,0,0,.03)}.ixa{color:var(--mut);display:inline-block;transition:transform .15s}.ixr.open .ixa{transform:rotate(90deg)}
+# A page that is not for the current trading day says so in red at the top (user, Dec 8 2026: a missed open must never
+# look like a normal page). Weekdays from 9:45 AM New York on; on a market holiday the banner says it may be one.
+STALE_JS = r"""
+(function(){var m=document.querySelector('meta[name="open-day"]');if(!m||document.querySelector('.stale'))return;
+var f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'});
+var p={};f.formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});var day=p.year+'-'+p.month+'-'+p.day,mins=(+p.hour%24)*60+(+p.minute);
+if(m.content>=day||p.weekday==='Sat'||p.weekday==='Sun'||mins<585)return;
+var fmt=function(s){var d=new Date(s+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})};
+var b=document.createElement('div');b.id='stale';b.className='stale';
+b.innerHTML='<b>&#9888; Not updated for '+fmt(day)+'.</b> This is the '+fmt(m.content)+' open page. The '+fmt(day)+' page has not been built yet (it is retried automatically), unless the market is closed '+fmt(day)+'. Do not trade off these numbers.';
+var h=document.querySelector('header');h.parentNode.insertBefore(b,h.nextSibling);})();
+"""
+
+CSS = """.stale{background:#fdecea;border:2px solid #c62828;color:#8e1b1b;border-radius:10px;margin:10px auto;max-width:1200px;padding:10px 14px;font-size:14px}
+.ixr{cursor:pointer}.ixr:hover td{background:rgba(0,0,0,.03)}.ixa{color:var(--mut);display:inline-block;transition:transform .15s}.ixr.open .ixa{transform:rotate(90deg)}
 .ixd>td{background:#f7f8fa;padding:6px 8px 10px!important;white-space:normal!important}.ixt{width:100%;font-size:12.5px}.ixt th,.ixt td{background:transparent}
 .asof.chk{display:block;color:var(--up)}.g2>*,.steps>*{min-width:0}.card.newc{border:2px solid var(--up);background:#f7fdfa}
 .gtag{font-size:10px;font-weight:800;color:var(--up);background:var(--upbg);border-radius:6px;padding:0 4px;margin-left:3px;vertical-align:1px}.gtag.ot{color:var(--fg);background:rgba(0,0,0,.06)}.chgs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chg h3{gap:6px}
@@ -668,17 +682,17 @@ def check_data(frames, etfs, today, nowny):
         if age > FRESH_MIN:
             probs.append(f"{t}: latest 5-minute price is {age:.0f} minutes old")
     # Dec 8, 2026: at 9:35 AM NY about 1,000 thinly traded stocks have not traded yet, so they have no bar for today and
-    # the whole-list count failed every try. The count that matters is the stocks the screener can list (liquid ones).
+    # the whole-list count failed every try. Only liquid stocks (the screener's own cutoffs) can be listed on the page.
+    import verify as V
+    from concurrent.futures import ThreadPoolExecutor
     liq = [t for t, d in frames.items() if liquid(d, today)]
     has = lambda t: frames[t].index[-1].date() == today and not _stale(frames[t], today)
     n, nl = len(frames), len(liq)
     real, real_l = sum(has(t) for t in frames), sum(has(t) for t in liq)
-    if real_l < 0.95 * nl:
+    if real_l < 0.5 * nl:                          # most of them missing = the feed is behind: wait and download again
         probs.append(f"stocks: only {real_l:,} of {nl:,} liquid stocks have a real bar for {today}")
     # a second, independent source (2026-12-07, the user's "double and triple check" rule): Nasdaq.com's own latest
-    # trade for SPY and the sector ETFs, and for 40 stocks picked at random (a feed-wide problem shows up there)
-    import random
-    import verify as V
+    # trade for SPY and the sector ETFs ...
     nq_bad, nq_none = [], []
     for t in tick:
         d = etfs.get(t)
@@ -689,33 +703,66 @@ def check_data(frames, etfs, today, nowny):
             nq_none.append(t)
         elif V.pct(d.Close.iloc[-1], p) > LAST_TOL:
             nq_bad.append(f"{t} {d.Close.iloc[-1]:.2f} vs Nasdaq.com {p:.2f}")
-    if nq_none:
-        probs.append(f"Nasdaq.com has no latest price for {', '.join(nq_none)}")
     if nq_bad:
         probs.append("latest price disagrees with Nasdaq.com: " + ", ".join(nq_bad))
-    # 40 liquid stocks at random: Yahoo's price downloaded again right now, side by side with Nasdaq.com's (Dec 8: the
-    # first download was up to 16 minutes old by the last try, and the prices had moved on)
-    pool = sorted(t for t in liq if has(t))
-    smp = random.Random(today.toordinal()).sample(pool, min(40, len(pool)))
-    fresh = S.yf_batch(smp, period="1d", interval="1m", prepost=False)
-    sm_ok = sm_bad = 0
-    for t in smp:
-        p, _, _ = V.nasdaq_last(t)
-        y = fresh.get(t)
-        if p is None or y is None or not len(y):
-            continue
-        if V.pct(y.Close.iloc[-1], p) <= 1.0:
-            sm_ok += 1
+    # ... and for every liquid stock that has traded (user, Dec 8: leave out only the tickers that can't be confirmed,
+    # never the whole page). Yahoo's latest 1-minute price is downloaded again at the same moment as Nasdaq.com's; a
+    # confirmed stock's price is set to it, a stock that disagrees or that neither answers for is left out of the
+    # page's lists (its bar for today is dropped) and named in the check line.
+    pool = [t for t in liq if has(t)]
+    fresh = S.yf_batch(pool, period="1d", interval="1m", prepost=False)
+    with ThreadPoolExecutor(6) as ex:
+        nq = dict(zip(pool, ex.map(lambda t: V.nasdaq_last(t)[0], pool)))
+    ok, bad, none = [], [], []
+    for t in pool:
+        y, p = fresh.get(t), nq.get(t)
+        if y is None or not len(y) or p is None:
+            none.append(t)
+        elif V.pct(y.Close.iloc[-1], p) <= 1.0:
+            ok.append(t)
+            d = frames[t].copy()
+            px = float(y.Close.iloc[-1])
+            d.iloc[-1, d.columns.get_loc("Close")] = px
+            d.iloc[-1, d.columns.get_loc("High")] = max(float(d.High.iloc[-1]), px)
+            d.iloc[-1, d.columns.get_loc("Low")] = min(float(d.Low.iloc[-1]), px)
+            frames[t] = d
         else:
-            sm_bad += 1
-    if sm_ok + sm_bad < 20 or sm_bad > 0.1 * (sm_ok + sm_bad):
-        probs.append(f"stocks vs Nasdaq.com: {sm_ok} of {sm_ok + sm_bad} random liquid stocks' latest prices match (both answered for {sm_ok + sm_bad} of 40)")
+            bad.append(t)
+    answered = len(ok) + len(bad)
+    if answered and len(bad) > 0.3 * answered:     # a third disagreeing = a feed problem, not a few odd stocks: try again
+        probs.append(f"stocks vs Nasdaq.com: only {len(ok)} of {answered} liquid stocks' latest prices match")
+    elif not probs:
+        for t in bad + none:
+            frames[t] = frames[t].iloc[:-1]
     ct = nowny.tz_convert("America/Chicago")
+    lo = bad + none
     summary = (f"Data checked {ct:%a %b} {ct.day} {ct:%-I:%M %p} CT: SPY and the 11 sector ETFs' open, last close and latest price "
-               f"match Yahoo's 5-minute prices, and their latest prices match Nasdaq.com; {sm_ok} of {sm_ok + sm_bad} random liquid stocks' "
-               f"latest prices match Nasdaq.com (within 1%); {real_l:,} of {nl:,} liquid stocks ({real:,} of {n:,} in all) "
-               f"have traded by {ct:%-I:%M %p} CT on {today:%a %b} {today.day}")
+               f"match Yahoo's 5-minute prices" + (", and their latest prices match Nasdaq.com" if not nq_none else
+               f"; their latest prices match Nasdaq.com except {', '.join(nq_none)} (Nasdaq.com didn't answer)")
+               + f"; {len(ok):,} of {len(pool):,} liquid stocks that have traded match Nasdaq.com's latest price (within 1%)"
+               + (f"; left out because they couldn't be confirmed ({len(lo)}): {', '.join(lo[:40])}{' and more' if len(lo) > 40 else ''}" if lo else ""))
     return probs, summary
+
+
+def mark_stale(page, note):
+    """Put a red "not updated" banner on the last good Open page: which day failed, when, why, and that it is retried."""
+    import json
+    n = json.loads(Path(note).read_text(encoding="utf-8"))
+    d = dt.date.fromisoformat(n["day"])
+    f = Path(page)
+    doc = re.sub(r'<div class="stale" id="stale-run">.*?</div>', "", f.read_text(encoding="utf-8"), flags=re.S)
+    old = re.search(r'name="open-day" content="([0-9-]+)"', doc)
+    od = dt.date.fromisoformat(old.group(1)) if old else None
+    ban = (f'<div class="stale" id="stale-run"><b>&#9888; Not updated for {d:%a %b} {d.day}.</b> The {d:%a %b} {d.day} prices did not pass '
+           f'their checks (last try {html.escape(n["at"])}): {html.escape("; ".join(n["why"]))}. '
+           + (f"Below is the last checked page, from {od:%a %b} {od.day}. " if od else "Below is the last checked page. ")
+           + "The build is retried automatically. Do not trade off these numbers.</div>")
+    if 'class="stale"' not in doc.split("</style>")[0]:
+        doc = doc.replace("</style>", ".stale{background:#fdecea;border:2px solid #c62828;color:#8e1b1b;border-radius:10px;margin:10px auto;"
+                          "max-width:1200px;padding:10px 14px;font-size:14px}</style>", 1)
+    doc = doc.replace("</header>", "</header>" + ban, 1)
+    f.write_text(doc, encoding="utf-8")
+    print("Marked the Open page as not updated:", n["why"])
 
 
 def main():
@@ -723,7 +770,10 @@ def main():
     ap.add_argument("--out", default="open-out")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--any-day", action="store_true", help="if today has no bar, preview with the last trading day as today")
+    ap.add_argument("--mark-stale", nargs=2, metavar=("PAGE", "NOTE"), help="put the not-updated banner on PAGE from NOTE (failed.json)")
     a = ap.parse_args()
+    if a.mark_stale:
+        return mark_stale(*a.mark_stale)
     nowny = pd.Timestamp.now(tz=NY)
     if a.demo:
         frames, etfs, sectors, subs, sp500, today = demo()
@@ -748,6 +798,10 @@ def main():
                 break
             print(f"Data check failed (try {i + 1} of 8):", *probs, sep="\n  ", flush=True)
             if i == 7:
+                import json
+                ct = pd.Timestamp.now(tz=NY).tz_convert("America/Chicago")
+                Path(a.out).mkdir(parents=True, exist_ok=True)
+                (Path(a.out) / "failed.json").write_text(json.dumps(dict(day=today.isoformat(), at=f"{ct:%a %b} {ct.day} {ct:%-I:%M %p} CT", why=probs)), encoding="utf-8")
                 sys.exit("The data still doesn't check out; not publishing the Open page.")
             time.sleep(120)
             new = S.yf_batch(list(S.SECTOR_ETF.values()) + ["^VIX"], period="2y", interval="1d")
