@@ -89,10 +89,15 @@ def nq_sym(t):
     return t.replace("-", ".")            # Yahoo BRK-B = Nasdaq BRK.B
 
 
+def nq_syms(t):
+    """Nasdaq.com's spellings of a Yahoo ticker: BRK-B can be BRK.B or BRK/B there (BF-B went unanswered as BF.B)."""
+    return [t] if "-" not in t else [t.replace("-", "."), t.replace("-", "/")]
+
+
 def nasdaq_daily(t, kind="stocks"):
     """{date: close} for the last ~2 weeks from Nasdaq.com's historical prices (official closes, not adjusted)."""
-    for ac in ((kind, "etf") if kind == "stocks" else (kind, "stocks")):
-        j = _get(f"https://api.nasdaq.com/api/quote/{nq_sym(t)}/historical", dict(
+    for sym, ac in ((sy, a) for sy in nq_syms(t) for a in ((kind, "etf") if kind == "stocks" else (kind, "stocks"))):
+        j = _get(f"https://api.nasdaq.com/api/quote/{sym}/historical", dict(
             assetclass=ac, fromdate=(dt.date.today() - dt.timedelta(days=15)).isoformat(), limit=15), nasdaq=True)
         rows = (((j or {}).get("data") or {}).get("tradesTable") or {}).get("rows") or []
         out = {}
@@ -113,8 +118,8 @@ def nasdaq_daily(t, kind="stocks"):
 def nasdaq_last(t, kind="stocks", day=None):
     """(price, 'closed' or 'live', time text) from Nasdaq.com's quote: the regular-session close once the market has
     closed, else the latest trade."""
-    for ac in ((kind, "etf") if kind == "stocks" else (kind, "stocks")):
-        j = _get(f"https://api.nasdaq.com/api/quote/{nq_sym(t)}/info", dict(assetclass=ac), nasdaq=True)
+    for sym, ac in ((sy, a) for sy in nq_syms(t) for a in ((kind, "etf") if kind == "stocks" else (kind, "stocks"))):
+        j = _get(f"https://api.nasdaq.com/api/quote/{sym}/info", dict(assetclass=ac), nasdaq=True)
         d = (j or {}).get("data") or {}
         if not d:
             continue
