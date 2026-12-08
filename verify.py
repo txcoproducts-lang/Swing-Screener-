@@ -515,8 +515,10 @@ def page_line(man):
 # data day with the clock: green "Up to date" while it holds the newest close, red "OUT OF DATE" once a newer close
 # should be on it (stocks: 6:30 PM New York on market days; coins: 2:00 UTC). It re-checks every minute, so a tab left
 # open turns red too. Market holidays come from health.py.
-HCSS = (".vhealth{max-width:1200px;margin:8px auto 0;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600}"
-        ".vhealth.ok{background:#e9f7ef;color:#14804a}.vhealth.bad{background:#c62828;color:#fff;font-size:15px}")
+# own class names: the pages already use .ok / .bad for their small round check marks (22px wide), which squeezed it
+HCSS = ("#health{display:block;box-sizing:border-box;width:auto;height:auto;max-width:1200px;margin:8px auto 0;padding:6px 14px;"
+        "border-radius:0;font-size:12.5px;font-weight:600;line-height:1.4;text-align:left}"
+        "#health.vh-ok{background:none;color:#14804a}#health.vh-bad{background:#c62828;color:#fff;font-size:14px;border-radius:8px;margin:8px 10px 0}")
 HJS = r"""<script>(function(){var K=%s,D=%s,P=%s,HOL=%s;
 function z(d,tz){var o={};new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(function(p){o[p.type]=p.value});return o}
 function iso(o){return o.year+'-'+o.month+'-'+o.day}
@@ -528,16 +530,16 @@ function run(){var now=new Date(),want,due,el=document.getElementById('health');
 if(K=='crypto'){var u=z(now,'UTC'),t=iso(u),h=+u.hour;want=add(t,h<2?-2:-1);due=ct(new Date(add(want,2)+'T02:00:00Z'))}
 else{var n=z(now,'America/New_York'),t=iso(n),m=+n.hour*60+ +n.minute;want=(trd(t)&&m>=18*60+30)?t:add(t,-1);while(!trd(want))want=add(want,-1);
 var nx=add(want,1);while(!trd(nx))nx=add(nx,1);due=md(nx)+', 5:30 PM CT'}
-var ok=D>=want;el.className='vhealth '+(ok?'ok':'bad');
-el.textContent=ok?('✓ Up to date: built from the '+md(D)+' close, published '+P+'. Next update due by '+due+'. (Your browser checked this '+ct(now)+'.)')
-:('⚠ OUT OF DATE: this page is from the '+md(D)+' close, but the '+md(want)+' close should be here by now. Don’t trade off it until it updates. (Checked '+ct(now)+'.)')}
+var ok=D>=want;el.className=ok?'vh-ok':'vh-bad';
+el.textContent=ok?('✓ Up to date: '+md(D)+' close. Next by '+due+'.')
+:('⚠ OUT OF DATE: this is the '+md(D)+' close; the '+md(want)+' close is missing. Don’t trade off it.')}
 run();setInterval(run,60000)})();</script>"""
 
 
 def health_line(man):
     import health
-    return ('<div class="vhealth ok" id="health">Built from the '
-            f'{md(dt.date.fromisoformat(man["day"]))}, {man["day"][:4]} close, published {H.escape(man["stamp"])}.</div>'
+    return ('<div class="vh-ok" id="health">Built from the '
+            f'{md(dt.date.fromisoformat(man["day"]))}, {man["day"][:4]} close.</div>'
             + HJS % (json.dumps(man.get("page", "stocks")), json.dumps(man["day"]), json.dumps(man["stamp"]),
                      json.dumps(sorted(d.isoformat() for d in health.HOLIDAYS))))
 
@@ -556,7 +558,7 @@ def page_problems(text, man, name):
     if f'name="data-check" content="{man["token"]}"' not in text:
         out.append(f"{name}: doesn't carry this run's check stamp")
     body = re.sub(r'<div class="vchk" id="data-check">.*?</details></div>', "", text, flags=re.S)
-    body = re.sub(r'<div class="vhealth[^"]*" id="health">.*?</script>', "", body, flags=re.S)
+    body = re.sub(r'<div class="vh-[a-z]+" id="health">.*?</script>', "", body, flags=re.S)
     if f"{day:%b} {day.day}" not in body:
         out.append(f"{name}: doesn't show the date {day:%b} {day.day}")
     for k, v in (man.get("expect") or {}).get(name, {}).items():
