@@ -164,6 +164,38 @@ def yf_raw(names, size=50, **kw):
     return frames
 
 
+def fill_last_day(raw, size=50):
+    """Yahoo's daily coin bars often skip the day that just ended for hours (Dec 9 2026, 00:47-02:01 UTC: Dec 7, then
+    Dec 9, no Dec 8). For each name missing yesterday's (UTC) bar, build it from Yahoo's hourly bars of that day when all
+    24 hours are there (open of the first, high/low of all, close of the last, volume summed). verify.py then checks
+    the close against Coinbase / Binance as usual, so a wrong fill is left out, never published."""
+    day = pd.Timestamp(dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1))
+    def has(d):
+        i = d.index.tz_convert("UTC").tz_localize(None) if d.index.tz is not None else d.index
+        return (i.normalize() == day).any()
+    need = [n for n, d in raw.items() if len(d) and not has(d)]
+    if not need:
+        return
+    hourly = yf_raw(need, size=size, period="5d", interval="1h")
+    filled = 0
+    for n in need:
+        h = hourly.get(n)
+        if h is None or not len(h):
+            continue
+        i = h.index.tz_convert("UTC").tz_localize(None) if h.index.tz is not None else h.index
+        h = h.set_axis(i)
+        h = h[(h.index >= day) & (h.index < day + pd.Timedelta(days=1))]
+        if len(h) < 24:
+            continue
+        d = raw[n]
+        at = day.tz_localize(d.index.tz) if d.index.tz is not None else day
+        bar = pd.DataFrame({"Open": [h["Open"].iloc[0]], "High": [h["High"].max()], "Low": [h["Low"].min()],
+                            "Close": [h["Close"].iloc[-1]], "Volume": [h["Volume"].sum()]}, index=[at])
+        raw[n] = pd.concat([d, bar]).sort_index()
+        filled += 1
+    print(f"  Yahoo's daily bars had no {day:%a %b %d} for {len(need)} names; built it from hourly bars for {filled}", flush=True)
+
+
 def download(tickers, size=50, period="2y"):
     """Daily bars per coin (complete days only). Tries each coin's Yahoo names and keeps the one with the most dollars
     traded over the last 30 days (a coin that only shares the symbol trades far less), and remembers it in YF."""
@@ -174,6 +206,7 @@ def download(tickers, size=50, period="2y"):
     time.sleep(1)
     if "BTC-USD" in raw:                 # which days Yahoo has, so a missing latest day shows in the log
         print("  Yahoo's latest BTC-USD bars:", ", ".join(str(i) for i in raw["BTC-USD"].index[-3:]))
+    fill_last_day(raw, size)
     best = {}
     for n, d in raw.items():
         t = names[n]
