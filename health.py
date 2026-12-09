@@ -29,8 +29,8 @@ HOLIDAYS = {dt.date.fromisoformat(d) for d in (
 
 STOCK_RUN = dt.time(17, 0)       # the nightly starts 5:00 PM New York (4:00 PM CT), after the official closing prices are out
 STOCK_DUE = dt.time(18, 30)      # the page counts as late from 6:30 PM New York (5:30 PM CT)
-CRYPTO_RUN = dt.time(0, 30)      # 00:30 UTC, half an hour after the day's coin bar closes
-CRYPTO_DUE = dt.time(2, 0)
+CRYPTO_RUN = dt.time(1, 30)      # 01:30 UTC: Yahoo had no Dec 8 coin bar yet at 00:47-01:02 UTC Dec 9, so not 00:30
+CRYPTO_DUE = dt.time(4, 0)
 
 
 def trading_day(d):
@@ -124,7 +124,7 @@ def plan(start, until):
             for h, m in ((6, 0), (8, 30)):
                 ev.append((dt.datetime.combine(n, dt.time(h, m), NY), "stocks-check"))
         ev.append((at(CRYPTO_RUN.hour, CRYPTO_RUN.minute, UTC), "crypto"))
-        for h, m in ((1, 45), (3, 0), (5, 0), (8, 0), (12, 0)):
+        for h, m in ((2, 30), (4, 0), (6, 0), (9, 0), (13, 0)):
             ev.append((at(h, m, UTC), "crypto-check"))
         d += dt.timedelta(days=1)
     return sorted((t, j) for t, j in ev if start <= t < until)

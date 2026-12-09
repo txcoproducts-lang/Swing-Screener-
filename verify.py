@@ -513,7 +513,7 @@ def page_line(man):
 
 # The health line (Dec 8 2026, user: a stale page must never look current). The reader's browser compares the page's
 # data day with the clock: green "Up to date" while it holds the newest close, red "OUT OF DATE" once a newer close
-# should be on it (stocks: 6:30 PM New York on market days; coins: 2:00 UTC). It re-checks every minute, so a tab left
+# should be on it (stocks: 6:30 PM New York on market days; coins: 4:00 UTC). It re-checks every minute, so a tab left
 # open turns red too. Market holidays come from health.py.
 # own class names: the pages already use .ok / .bad for their small round check marks (22px wide), which squeezed it
 HCSS = ("#health{display:block;box-sizing:border-box;width:auto;height:auto;max-width:1200px;margin:8px auto 0;padding:6px 14px;"
@@ -527,7 +527,7 @@ function trd(s){var w=new Date(s+'T12:00:00Z').getUTCDay();return w>0&&w<6&&HOL.
 function md(s){return new Date(s+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'})}
 function ct(d){return d.toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' CT'}
 function run(){var now=new Date(),want,due,el=document.getElementById('health');if(!el)return;
-if(K=='crypto'){var u=z(now,'UTC'),t=iso(u),h=+u.hour;want=add(t,h<2?-2:-1);due=ct(new Date(add(want,2)+'T02:00:00Z'))}
+if(K=='crypto'){var u=z(now,'UTC'),t=iso(u),h=+u.hour;want=add(t,h<4?-2:-1);due=ct(new Date(add(want,2)+'T04:00:00Z'))}
 else{var n=z(now,'America/New_York'),t=iso(n),m=+n.hour*60+ +n.minute;want=(trd(t)&&m>=18*60+30)?t:add(t,-1);while(!trd(want))want=add(want,-1);
 var nx=add(want,1);while(!trd(nx))nx=add(nx,1);due=md(nx)+', 5:30 PM CT'}
 var ok=D>=want;el.className=ok?'vh-ok':'vh-bad';

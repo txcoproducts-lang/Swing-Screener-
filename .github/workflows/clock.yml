@@ -7,7 +7,8 @@ name: Clock
 #   - Paper trading and Crypto paper trading: every 30 minutes, 10:05 AM - 5:35 PM New York (market days / every day)
 #   - Nightly screener: 5:00 PM New York on market days; again at 6:15, 7:30, 9:00, 11:00 PM and 6:00, 8:30 AM if the
 #     live Stocks page still doesn't have that day's close (and no run is going)
-#   - Crypto screener: 00:30 UTC daily; again at 1:45, 3:00, 5:00, 8:00, 12:00 UTC if the live Crypto page is behind
+#   - Crypto screener: 01:30 UTC daily (Yahoo's coin bar for the day isn't there at 00:30); again at 2:30, 4:00, 6:00,
+#     9:00, 13:00 UTC if the live Crypto page is behind
 # The schedule below only restarts the chain if it ever breaks.
 # To stop it: Actions tab -> Clock -> "..." -> Disable workflow, and cancel the running run.
 
