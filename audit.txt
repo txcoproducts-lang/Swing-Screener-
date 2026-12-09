@@ -1,0 +1,113 @@
+tickers with charts: 823
+order block boxes: 18138 (2568 untouched)
+daily bars per ticker: min 217, median 1260, max 1260 (5 years is about 1,260)
+missing data files: SGMT, ITT, TMDX, CYRX, EAT, WAB, GSAT, GD, DEO, SYRE, APPN, ELVN, SMG, PBA, PERI, BWIN, PSA, APD, GKOS, CON, WAT, SIBN, MHK, VYX, REGN, LPX, ROP, PSN, MAX, AZTA, BLCO, WING, HHH, EHC, CHDN, ICLR, FRPT, CRL, IRON, OSW, PDM, SXC, ALLE, FIBK, TOL, MOH, UCB, PECO, ARX, CBC, MMYT, MPWR, TRIN, NTRS, J, TLN, EQX, SVV, FOXF, PPC, FAF
+missing M: 17 (RAL, NTSK, LIFE, ALH, CHYM, HNGE, VIA, MDLN, NAVN, PTRN, SOLS, JBS, NIQ, VSNT, SLDE)
+data issues: 31
+  VNT D bad high/low at 2026-12-08
+  SWK D bad high/low at 2026-12-08
+  RNG D bad high/low at 2026-12-08
+  SHEL D bad high/low at 2023-01-24
+  SPOT D bad high/low at 2026-12-08
+  BEN D bad high/low at 2026-12-08
+  CUZ D bad high/low at 2026-12-08
+  EXR D bad high/low at 2026-12-08
+  OGE D bad high/low at 2026-12-08
+  SPG D bad high/low at 2026-12-08
+  ES D bad high/low at 2026-12-08
+  GPK D bad high/low at 2026-12-08
+  RDN D bad high/low at 2026-12-08
+  TAC D bad high/low at 2026-12-08
+  ENR D bad high/low at 2026-12-08
+  FLS D bad high/low at 2026-12-08
+  RMD D bad high/low at 2026-12-08
+  RVTY D bad high/low at 2026-12-08
+  ZIM D bad high/low at 2026-12-08
+  EQH D bad high/low at 2026-12-08
+  LW D bad high/low at 2026-12-08
+  LW W bad high/low at 2026-12-07
+  DAL D bad high/low at 2026-12-08
+  WRBY D bad high/low at 2026-12-08
+  W D bad high/low at 2026-12-08
+  NIQ D bad high/low at 2026-12-08
+  VOYA D bad high/low at 2026-12-08
+  VNO D bad high/low at 2026-12-08
+  KT D bad high/low at 2026-12-08
+  SAP D bad high/low at 2026-12-08
+  TLK D bad high/low at 2026-12-08
+table vs data mismatches: 0
+RSI / CCI vs data: 501 stocks checked, 0 off
+rows with an options contract: 15
+10-year backtests: 759 (years covered: min 0.3, median 10); rules beat holding on 134; table stocks without one: LIFE, MDLN
+  medians: in the market 36% of days, 26 trades, 35% winners; 18803 trades, average 1.87%, median -2.46%; ended by {"exit":14154,"stop":4255,"open":394}
+  XLK rules 247.5% hold 631.7% spy 276.7% n 29 win 55% in 61%
+  SPY rules 107.8% hold 276.7% spy 276.7% n 31 win 52% in 67%
+  EMR rules -24.8% hold 256.9% spy 276.7% n 37 win 35% in 43%
+  AAPL rules 361.7% hold 1274.8% spy 276.7% n 29 win 55% in 52%
+  MSFT rules 142.5% hold 776% spy 276.7% n 31 win 48% in 59%
+top picks: 25 new uptrends, 10 breakout watch, 10 AI picks; issues: 11
+  pk-nu P: call expires 2027-01-15, list is as of undefined
+  pk-nu VSAT: call expires 2027-01-15, list is as of undefined
+  pk-nu SHEL: call expires 2026-12-31, list is as of undefined
+  pk-nu AMZN: call expires 2026-12-24, list is as of undefined
+  pk-nu RMD: call expires 2027-01-15, list is as of undefined
+  pk-nu MOD: call expires 2027-01-15, list is as of undefined
+  pk-bo DHR: call expires 2026-12-31, list is as of undefined
+  pk-bo WM: call expires 2027-01-15, list is as of undefined
+  pk-bo AZN: call expires 2027-01-15, list is as of undefined
+  pk-ai MRNA: call expires 2026-12-31, list is as of undefined
+  pk-ai NTSK: call expires 2027-01-15, list is as of undefined
+pk-nu calls that fit: 1 of 25, closest shown in grey: 5; none for RNG (none fits: no call 0.50-0.80 delta with OI over 500), SENS (none fits: no expiry 15-30 days out), PD (none fits: no expiry 15-30 days out), RBRK (none fits: no call 0.50-0.80 delta with OI over 500), HRB (none fits: no expiry 15-30 days out), AVAH (none fits: no expiry 15-30 days out), CXW (none fits: no expiry 15-30 days out), ABBV (none fits: no call 0.50-0.80 delta with OI over 500), WAY (none fits: no expiry 15-30 days out), CGAU (none fits: no expiry 15-30 days out), BR (none fits: no expiry 15-30 days out), OC (none fits: no expiry 15-30 days out)
+pk-bo calls that fit: 0 of 10, closest shown in grey: 3; none for BRZE (none fits: no expiry 15-30 days out), OPCH (none fits: no expiry 15-30 days out), SLN (none fits: no expiry 15-30 days out), VRNS (none fits: no expiry 15-30 days out), CZR (none fits: no call 0.50-0.80 delta with OI over 500), CMS (none fits: no expiry 15-30 days out), LNT (none fits: no expiry 15-30 days out)
+pk-ai calls that fit: 0 of 10, closest shown in grey: 2; none for SLS (none fits: no call 0.50-0.80 delta with OI over 500), XERS (none fits: no expiry 15-30 days out), AMPL (none fits: no expiry 15-30 days out), RSKD (none fits: no expiry 15-30 days out), LIND (none fits: no expiry 15-30 days out), TXG (none fits: no expiry 15-30 days out), PAYS (none fits: no expiry 15-30 days out), SG (none fits: no call 0.50-0.80 delta with OI over 500)
+filter setups: 242 rows, 0 wrong
+filter Super: 233 rows, 0 wrong
+filter Regular: 9 rows, 0 wrong
+filter Momentum: 200 rows, 0 wrong
+filter Pullback: 42 rows, 0 wrong
+filter Overbought: 0 rows, 0 wrong
+filter all: 506 rows, 0 wrong
+overbought rule: 242 setups, 0 marked Overbought, 15 oversold, market breadth 52; problems: none
+sector Consumer Staples: 18 rows ok
+sector Utilities: 14 rows ok
+sector Health Care: 33 rows ok
+sector Communication Services: 15 rows ok
+sector Real Estate: 19 rows ok
+sector Consumer Discretionary: 50 rows ok
+sector Industrials: 22 rows ok
+sector Information Technology: 41 rows ok
+sector Other: 0 rows ok
+sector Materials: 3 rows ok
+sector Financials: 22 rows ok
+sector Energy: 5 rows ok
+sorted 28 columns checked 2-13, 0 bad
+breadth view: 12 heatmap rows x 63 days, 84 strip canvases, problems: none
+breadth line: 12 groups x 471 days from 2025-01-24, 7 canvases, problems: none
+Plan M list: 20 stocks (summary says 20), 20 new (summary says 20), 2 dropped, the Market box link opens it: true
+tickers on the page: 823; opening 218 of them
+opened 218 tickers x 4 timeframes (daily also at 5Y), problems: 20
+  RAL M: "No M data for RAL." 
+  NTSK M: "No M data for NTSK." 
+  SGMT: no trend data (Trend data not available for SGMT here, showing the indicato)
+  LIFE M: "No M data for LIFE." 
+  ALH M: "No M data for ALH." 
+  MDLN M: "No M data for MDLN." 
+  SOLS M: "No M data for SOLS." 
+  JBS M: "No M data for JBS." 
+  VIA M: "No M data for VIA." 
+  TMDX: no trend data (Trend data not available for TMDX here, showing the indicato)
+  SYRE: no trend data (Trend data not available for SYRE here, showing the indicato)
+  PSA: no trend data (Trend data not available for PSA here, showing the indicator)
+  CON: no trend data (Trend data not available for CON here, showing the indicator)
+  OSW: no trend data (Trend data not available for OSW here, showing the indicator)
+  SXC: no trend data (Trend data not available for SXC here, showing the indicator)
+  NIQ M: "No M data for NIQ." 
+  ARX: no trend data (Trend data not available for ARX here, showing the indicator)
+  J: no trend data (Trend data not available for J here, showing the indicator c)
+  SVV: no trend data (Trend data not available for SVV here, showing the indicator)
+  FAF: no trend data (Trend data not available for FAF here, showing the indicator)
+paper A Your system: $2,477.12 (updated 2026-12-08 17:35), cash $1,009.50, 2 open, 7 closed, 50 log lines, 19 closes; problems: none
+paper C Your system, after 2 PM: $3,271.30 (updated 2026-12-08 17:35), cash $1,460.80, 2 open, 5 closed, 47 log lines, 19 closes; problems: none
+paper B Claude's picks: $4,050.01 (updated 2026-12-08 17:35), cash $535.49, 9 open, 17 closed, 76 log lines, 19 closes; problems: none
+paper D OVTLYR plan: $4,117.71 (updated 2026-12-08 17:35), cash $0.00, 1 open, 8 closed, 56 log lines, 19 closes; problems: none
+page errors overall: none
