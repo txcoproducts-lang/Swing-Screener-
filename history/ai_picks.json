@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-08",
+ "as_of": "2026-12-09",
  "picks": [
   {
    "ticker": "MRNA",
@@ -44,22 +44,16 @@
    "spy": 721.14
   },
   {
-   "ticker": "AMPL",
-   "added": "2026-12-07",
-   "price": 19.45,
-   "spy": 721.14
-  },
-  {
    "ticker": "RSKD",
    "added": "2026-12-07",
    "price": 10.41,
    "spy": 721.14
   },
   {
-   "ticker": "SG",
-   "added": "2026-12-08",
-   "price": 13.5,
-   "spy": 724.36
+   "ticker": "BNAI",
+   "added": "2026-12-09",
+   "price": 16.96,
+   "spy": 724.75
   }
  ],
  "closed": [
@@ -311,6 +305,26 @@
    "dropped": "2026-12-08",
    "out": 254.95,
    "spy_out": 724.36,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "AMPL",
+   "added": "2026-12-07",
+   "price": 19.45,
+   "spy": 721.14,
+   "dropped": "2026-12-09",
+   "out": 18.99,
+   "spy_out": 724.75,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "SG",
+   "added": "2026-12-08",
+   "price": 13.5,
+   "spy": 724.36,
+   "dropped": "2026-12-09",
+   "out": 13.32,
+   "spy_out": 724.75,
    "why": "fell out of the top 20"
   }
  ]
