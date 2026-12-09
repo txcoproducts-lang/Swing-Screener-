@@ -161,6 +161,8 @@ def yf_raw(names, size=50, **kw):
                 d = df[n].dropna(subset=["Close"])
                 if len(d):
                     frames[n] = d[["Open", "High", "Low", "Close", "Volume"]]
+    if kw.get("interval") == "1d" and frames:     # every daily download (scan, charts, backtests) gets the same fill
+        fill_last_day(frames, size)
     return frames
 
 
@@ -206,7 +208,6 @@ def download(tickers, size=50, period="2y"):
     time.sleep(1)
     if "BTC-USD" in raw:                 # which days Yahoo has, so a missing latest day shows in the log
         print("  Yahoo's latest BTC-USD bars:", ", ".join(str(i) for i in raw["BTC-USD"].index[-3:]))
-    fill_last_day(raw, size)
     best = {}
     for n, d in raw.items():
         t = names[n]
