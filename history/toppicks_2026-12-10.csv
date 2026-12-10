@@ -1,0 +1,20 @@
+list,rank,ticker,sector,close,rs,added,price,vol1,vol5,call_exp,call_dte,call_strike,call_delta,call_oi,call_quote,call_fits,call_premium,call_misses,ai_rank,why
+nu,1,JBS,Consumer Staples,12.680000305175781,46,,,11007818.0,56534618.0,,,,,,,,,,,
+bo,1,SLN,Health Care,19.920000076293945,98,,,646687.0,4958587.0,,,,,,,,,,,
+bo,2,BRZE,Information Technology,46.529998779296875,98,,,3062733.0,11768433.0,,,,,,,,,,,
+bo,3,OPCH,Health Care,31.540000915527344,83,,,1946470.0,14971270.0,,,,,,,,,,,
+bo,4,INSM,Health Care,170.39999389648438,86,,,4397002.0,27894702.0,,,,,,,,,,,
+bo,5,CZR,Consumer Discretionary,29.420000076293945,57,,,2750069.0,14165369.0,,,,,,,,,,,
+bo,6,CMS,Utilities,70.30000305175781,50,,,4229459.0,16633859.0,,,,,,,,,,,
+bo,7,WM,Industrials,242.4499969482422,69,,,1531913.0,8098313.0,2027-01-15,36.0,240.0,0.5935713795775056,804.0,live,0.0,8.0,dte,,
+bo,8,LNT,Utilities,71.66000366210938,58,,,2631631.0,10485431.0,,,,,,,,,,,
+bo,9,HLT,Consumer Discretionary,365.6400146484375,79,,,1237836.0,6891736.0,,,,,,,,,,,
+bo,10,AZN,Health Care,183.9199981689453,57,,,2084412.0,9214212.0,2027-01-15,36.0,180.0,0.6237476675872655,16604.0,live,0.0,9.0,dte,,
+ai,1,MRNA,Health Care,238.6999969482422,99,2026-10-02,190.01,4631787.0,29317887.0,2027-01-08,29.0,215.0,0.7105788233555709,121.0,live,0.0,36.875,oi,1.0,+66% in 3 months and +745% in 12; 11% below its 52-week high; strong industry (Biotechnology)
+ai,2,SLS,Health Care,16.770000457763672,99,2026-12-02,16.67,8553495.0,40403595.0,,,,,,,,,,2.0,+45% in 3 months and +783% in 12; 12% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,3,NTSK,Information Technology,34.439998626708984,99,2026-12-02,28.32,8973362.0,62338262.0,,,,,,,,,,4.0,+134% in 3 months and +51% in 12; 7% below its 52-week high; strong industry (Computer Software: Prepackaged Software)
+ai,4,XERS,Health Care,18.530000686645508,99,2026-12-04,18.94,2349624.0,11698824.0,,,,,,,,,,5.0,+149% in 3 months and +164% in 12; 2% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,5,BNAI,Information Technology,17.56999969482422,98,2026-12-09,16.96,1394841.0,11399641.0,,,,,,,,,,10.0,+119% in 3 months and +470% in 12; 72% below its 52-week high; strong industry (EDP Services)
+ai,6,LIND,Consumer Discretionary,40.380001068115234,98,2026-12-02,40.36,2755435.0,14518635.0,,,,,,,,,,13.0,+57% in 3 months and +223% in 12; at its 52-week high; strong industry (Transportation Services)
+ai,7,PAYS,Information Technology,13.25,98,2026-12-07,13.29,1234258.0,5251058.0,,,,,,,,,,15.0,+2% in 3 months and +155% in 12; 15% below its 52-week high; strong industry (EDP Services)
+ai,8,TXG,Industrials,58.4900016784668,98,2026-12-04,60.79,2115767.0,10105067.0,,,,,,,,,,18.0,-15% in 3 months and +228% in 12; 40% below its 52-week high; strong industry (Biotechnology: Laboratory Analytical Instruments)

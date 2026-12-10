@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "picks": [
   {
    "ticker": "MRNA",
@@ -41,12 +41,6 @@
    "ticker": "PAYS",
    "added": "2026-12-07",
    "price": 13.29,
-   "spy": 721.14
-  },
-  {
-   "ticker": "RSKD",
-   "added": "2026-12-07",
-   "price": 10.41,
    "spy": 721.14
   },
   {
@@ -326,6 +320,16 @@
    "out": 13.32,
    "spy_out": 724.75,
    "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "RSKD",
+   "added": "2026-12-07",
+   "price": 10.41,
+   "spy": 721.14,
+   "dropped": "2026-12-10",
+   "out": 9.93,
+   "spy_out": 703.5,
+   "why": "no longer passes the liquidity filter"
   }
  ]
 }
