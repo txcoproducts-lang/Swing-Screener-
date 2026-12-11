@@ -1,0 +1,45 @@
+list,rank,ticker,sector,close,rs,added,price,vol1,vol5,call_exp,call_dte,call_strike,call_delta,call_oi,call_quote,call_fits,call_premium,call_misses,ai_rank,why
+nu,1,CNK,Consumer Discretionary,40.2599983215332,89,,,2398866.0,8512766.0,,,,,,,,,,,
+nu,2,GH,Health Care,162.02999877929688,88,,,2734806.0,9314606.0,,,,,,,,,,,
+nu,3,TVTX,Health Care,55.470001220703125,85,,,1663561.0,5730861.0,,,,,,,,,,,
+nu,4,SHOP,Information Technology,161.27999877929688,82,,,87476610.0,127769410.0,,,,,,,,,,,
+nu,5,FFIV,Information Technology,398.95001220703125,76,,,1385189.0,8068389.0,2027-01-15,35.0,370.0,0.7168249271652481,173.0,live,0.0,42.2,dte+oi,,
+nu,6,PPG,Materials,120.5199966430664,74,,,2148032.0,7460032.0,,,,,,,,,,,
+nu,7,CUZ,Real Estate,29.469999313354492,74,,,1892952.0,9114152.0,,,,,,,,,,,
+nu,8,BALL,Materials,64.75,73,,,2179043.0,11078643.0,,,,,,,,,,,
+nu,9,APG,Consumer Discretionary,43.939998626708984,70,,,3802722.0,17495222.0,,,,,,,,,,,
+nu,10,FERG,Industrials,248.3300018310547,68,,,1520518.0,5950118.0,,,,,,,,,,,
+nu,11,MGA,Consumer Discretionary,64.87999725341797,67,,,982560.0,4966560.0,,,,,,,,,,,
+nu,12,VNO,Real Estate,36.56999969482422,67,,,1919852.0,14552452.0,,,,,,,,,,,
+nu,13,SHW,Materials,351.9599914550781,65,,,1491884.0,6702584.0,,,,,,,,,,,
+nu,14,PPLI,Information Technology,42.43000030517578,64,,,1282693.0,4944893.0,,,,,,,,,,,
+nu,15,BEAM,Health Care,27.940000534057617,63,,,1460123.0,7293923.0,,,,,,,,,,,
+nu,16,BZ,Information Technology,15.8100004196167,58,,,4483269.0,25872169.0,,,,,,,,,,,
+nu,17,CTRE,Real Estate,38.90999984741211,57,,,3899003.0,18579603.0,,,,,,,,,,,
+nu,18,RPM,Consumer Discretionary,105.94000244140625,57,,,1645044.0,4694344.0,,,,,,,,,,,
+nu,19,ALC,Health Care,73.73999786376953,55,,,1880118.0,8552618.0,2027-01-15,35.0,60.0,0.7662056933149978,182.0,live,0.0,18.95,dte+oi,,
+nu,20,BN,Real Estate,41.619998931884766,53,,,3039415.0,21133115.0,,,,,,,,,,,
+nu,21,FER,Industrials,60.77000045776367,52,,,31436748.0,42457648.0,,,,,,,,,,,
+nu,22,CWK,Financials,13.300000190734863,50,,,2661288.0,10967988.0,,,,,,,,,,,
+nu,23,ELS,Real Estate,62.27000045776367,50,,,1803656.0,7455556.0,,,,,,,,,,,
+nu,24,SUI,Real Estate,119.37999725341797,46,,,1421911.0,6029911.0,,,,,,,,,,,
+nu,25,TCOM,Consumer Discretionary,44.2599983215332,36,,,4377035.0,15800635.0,,,,,,,,,,,
+nu,26,GFI,Materials,38.18000030517578,34,,,4923222.0,20403822.0,,,,,,,,,,,
+bo,1,SLN,Health Care,19.860000610351562,99,,,414283.0,5001483.0,,,,,,,,,,,
+bo,2,BRZE,Information Technology,46.54999923706055,97,,,5117412.0,13602012.0,,,,,,,,,,,
+bo,3,OPCH,Health Care,31.559999465942383,82,,,3178085.0,16647885.0,,,,,,,,,,,
+bo,4,INSM,Health Care,170.08999633789062,87,,,5230308.0,25542808.0,,,,,,,,,,,
+bo,5,RTX,Industrials,206.0399932861328,65,,,4417108.0,17558508.0,,,,,,,,,,,
+bo,6,WM,Industrials,240.52999877929688,67,,,1799852.0,8394552.0,,,,,,,,,,,
+bo,7,PG,Consumer Staples,173.05999755859375,79,,,8268715.0,36919915.0,,,,,,,,,,,
+bo,8,AZN,Health Care,184.69000244140625,59,,,1670030.0,9020930.0,2027-01-15,35.0,180.0,0.6390788418637314,16604.0,live,0.0,9.350000000000001,dte,,
+bo,9,HLT,Consumer Discretionary,365.17999267578125,79,,,2355086.0,7942586.0,,,,,,,,,,,
+bo,10,VRNS,Information Technology,49.56999969482422,92,,,6543946.0,32425546.0,,,,,,,,,,,
+ai,1,MRNA,Health Care,235.11000061035156,99,2026-10-02,190.01,10335794.0,31895994.0,2027-01-08,28.0,215.0,0.6940037325182105,121.0,live,0.0,33.35,oi,1.0,+60% in 3 months and +710% in 12; 13% below its 52-week high; strong industry (Biotechnology)
+ai,2,SLS,Health Care,16.559999465942383,99,2026-12-02,16.67,9320125.0,41007525.0,,,,,,,,,,2.0,+41% in 3 months and +745% in 12; 14% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,3,XERS,Health Care,18.200000762939453,99,2026-12-04,18.94,3355471.0,13022871.0,,,,,,,,,,4.0,+140% in 3 months and +162% in 12; 4% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,4,NTSK,Information Technology,33.5099983215332,99,2026-12-02,28.32,24277757.0,73858357.0,,,,,,,,,,5.0,+97% in 3 months and +49% in 12; 10% below its 52-week high; strong industry (Computer Software: Prepackaged Software)
+ai,5,BNAI,Information Technology,15.880000114440918,98,2026-12-09,16.96,1968458.0,10854158.0,,,,,,,,,,11.0,+109% in 3 months and +438% in 12; 75% below its 52-week high; strong industry (EDP Services)
+ai,6,PAYS,Information Technology,13.569999694824219,98,2026-12-07,13.29,847162.0,5221662.0,,,,,,,,,,14.0,+6% in 3 months and +151% in 12; 13% below its 52-week high; strong industry (EDP Services)
+ai,7,LIND,Consumer Discretionary,40.369998931884766,98,2026-12-02,40.36,5071420.0,17039020.0,,,,,,,,,,15.0,+55% in 3 months and +217% in 12; at its 52-week high
+ai,8,TXG,Industrials,59.959999084472656,98,2026-12-04,60.79,2827105.0,11187705.0,,,,,,,,,,18.0,-14% in 3 months and +242% in 12; 39% below its 52-week high; strong industry (Biotechnology: Laboratory Analytical Instruments)
