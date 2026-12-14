@@ -62,13 +62,13 @@ jobs:
           if os.environ["EVENT"] == "schedule" and now.weekday() < 5 and t <= now < t + d.timedelta(minutes=3): print(0); raise SystemExit
           if os.environ["BACKUP"] == "true":
               if not (now.weekday() < 5 and t + d.timedelta(minutes=5) <= now < now.replace(hour=16, minute=0)): print(-1); raise SystemExit
-              import re, urllib.request, time      # a backup start: build now unless the live page is already today's
+              import re, urllib.request, time      # a backup start: build now unless the live page is already for this date
               try:
                   page = urllib.request.urlopen(f"https://txcoproducts-lang.github.io/Swing-Screener-/open/?v={int(time.time())}", timeout=30).read().decode()
               except Exception:
                   page = ""
-              m = re.search(r'name="open-day" content="([0-9-]+)"', page)
-              print(0 if not m or m.group(1) != now.date().isoformat() or 'id="stale-run"' in page else -1); raise SystemExit
+              m = re.search(r"name=.open-day. content=.([0-9-]+)", page)
+              print(0 if not m or m.group(1) != now.date().isoformat() or "id=\"stale-run\"" in page else -1); raise SystemExit
           t = t if now < t else t + d.timedelta(days=1)
           while t.weekday() >= 5: t += d.timedelta(days=1)
           print(int((t.astimezone(d.timezone.utc) - now.astimezone(d.timezone.utc)).total_seconds()))')
