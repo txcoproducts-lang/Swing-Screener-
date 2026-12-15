@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-15",
  "picks": [
   {
    "ticker": "MRNA",
@@ -17,12 +17,6 @@
    "ticker": "NTSK",
    "added": "2026-12-02",
    "price": 28.32,
-   "spy": 738.86
-  },
-  {
-   "ticker": "LIND",
-   "added": "2026-12-02",
-   "price": 40.36,
    "spy": 738.86
   },
   {
@@ -330,6 +324,16 @@
    "out": 9.93,
    "spy_out": 703.5,
    "why": "no longer passes the liquidity filter"
+  },
+  {
+   "ticker": "LIND",
+   "added": "2026-12-02",
+   "price": 40.36,
+   "spy": 738.86,
+   "dropped": "2026-12-15",
+   "out": 40.33,
+   "spy_out": 688.57,
+   "why": "fell out of the top 20"
   }
  ]
 }
