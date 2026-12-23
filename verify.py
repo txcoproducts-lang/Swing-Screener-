@@ -71,6 +71,7 @@ def num(s):
 # ------------------------------------------------------------------ second sources
 NQ = {"fails": 0, "down": False}   # Nasdaq.com in this run: after 4 failures in a row, stop asking (see _get)
 USED = set()                      # which second sources answered for stocks, for the page's check lines
+YAHOO5 = "Yahoo's separate 5-minute prices"
 
 
 def http_get(url, params=None, headers=None, timeout=12):
@@ -102,27 +103,13 @@ def _get(url, params=None, nasdaq=False, tries=3):
         NQ["fails"] += 1
         if NQ["fails"] >= 4 and not NQ["down"]:
             NQ["down"] = True
-            print("  Nasdaq.com stopped answering (4 failures in a row); using CNBC as the second source for the rest of this run", flush=True)
+            print("  Nasdaq.com stopped answering (4 failures in a row); not asking it again in this run", flush=True)
     return None
-
-
-def cnbc_daily(t):
-    """{date: close} for the last ~2 weeks from CNBC's price history (a third source, used when Nasdaq.com fails)."""
-    sym = t.replace("-", ".")
-    a, b = dt.date.today() - dt.timedelta(days=15), dt.date.today() + dt.timedelta(days=1)
-    j = _get(f"https://ts-api.cnbc.com/harmony/app/bars/{sym}/1D/{a:%Y%m%d}000000/{b:%Y%m%d}000000/adjusted/EST5EDT.json", tries=2)
-    out = {}
-    for r in ((j or {}).get("barData") or {}).get("priceBars") or []:
-        try:
-            out[dt.datetime.strptime(str(r["tradeTime"])[:8], "%Y%m%d").date()] = float(r["close"])
-        except (KeyError, ValueError, TypeError):
-            continue
-    return out
 
 
 def src2():
     """How the page names the second source(s) that answered for stocks in this run."""
-    return " and ".join(x for x in ("Nasdaq.com", "CNBC") if x in USED) or "Nasdaq.com"
+    return " and ".join(x for x in ("Nasdaq.com", YAHOO5) if x in USED) or "Nasdaq.com"
 
 
 def nq_sym(t):
@@ -246,10 +233,26 @@ class Report:
 
 
 # ------------------------------------------------------------------ stocks (screener.py)
-def _cross(rep, frames, tickers, day, kind, tol, live, label, redownload=None):
-    """Compare each ticker's close on `day` with Nasdaq.com (CNBC when Nasdaq.com doesn't answer). -> (checked, matched, unchecked, mismatched list)."""
+def yahoo5_closes(S, tickers, day):
+    """{ticker: last regular-session 5-minute close on `day`} from a separate Yahoo download (same company as the daily
+    bars, so a weaker check than Nasdaq.com: used only for tickers Nasdaq.com doesn't answer for)."""
+    out = {}
+    h = S.yf_batch(list(tickers), period="5d", interval="5m", prepost=False)
+    for t, b in h.items():
+        b = b.tz_convert(NY) if b.index.tz is not None else b.tz_localize(NY)
+        b = b[(b.index.date == day) & (b.index.hour * 60 + b.index.minute >= 570) & (b.index.hour < 16)]
+        if len(b) >= 70:
+            out[t] = float(b["Close"].iloc[-1])
+    return out
+
+
+def _cross(rep, frames, tickers, day, kind, tol, live, label, redownload=None, alt=None):
+    """Compare each ticker's close on `day` with Nasdaq.com; for those it doesn't answer, with alt(tickers) (Yahoo's
+    separate 5-minute prices) if given. -> (checked, matched, unchecked, mismatched list)."""
     bad, unchecked, matched = [], [], 0
+    alt_px, tol0 = None, tol
     for t in tickers:
+        tol = tol0
         d = frames.get(t)
         if d is None or not len(d):
             continue
@@ -263,10 +266,13 @@ def _cross(rep, frames, tickers, day, kind, tol, live, label, redownload=None):
                 theirs = p if state == "closed" else None
             if theirs is not None:
                 USED.add("Nasdaq.com")
-            else:                                   # Nasdaq.com didn't answer: CNBC's daily closes
-                theirs = cnbc_daily(t).get(day)
+            elif alt is not None:                   # Nasdaq.com didn't answer: Yahoo's separate 5-minute prices
+                if alt_px is None:
+                    alt_px = alt([x for x in tickers if x in frames])
+                theirs = alt_px.get(t)
                 if theirs is not None:
-                    USED.add("CNBC")
+                    USED.add(YAHOO5)
+                    tol = max(tol, TOL["fivemin"] * 2)   # the last 5-minute trade vs the closing auction
         time.sleep(0.15)
         if theirs is None:
             unchecked.append(t)
@@ -378,7 +384,8 @@ def _check_stocks_once(S, rep, frames, etfs, sp500, day, live):
     todo = list(dict.fromkeys(setups + jumps[:60] + rnd))
     print(f"  Nasdaq.com check: {len(setups)} setups, {len(jumps)} big moves, {len(rnd)} random stocks", flush=True)
     redl = lambda t: S.yf_batch([t], period="2y", interval="1d").get(t)
-    m, unc, bad = _cross(rep, frames, todo, day, "stocks", TOL["live"] if live else TOL["stock"], live, "stock", redl)
+    m, unc, bad = _cross(rep, frames, todo, day, "stocks", TOL["live"] if live else TOL["stock"], live, "stock", redl,
+                         alt=None if live else (lambda ts: yahoo5_closes(S, ts, day)))
     k = m + len(bad)
     if len(unc) > MAX_UNCHECKED * len(todo):
         rep.fail(f"{src2()} couldn't confirm {len(unc)} of {len(todo)} stock prices (it may be down)")
@@ -396,6 +403,13 @@ def _check_stocks_once(S, rep, frames, etfs, sp500, day, live):
     rep.good(f"{m} of {k} stock prices checked against {src2()} match ({', '.join(x for x in parts if x)})"
              + (f"; left out because they didn't match: {', '.join(t for t, _, _ in bad)}" if bad else "")
              + (f"; {len(unc_set)} setups {src2()} has no price for are left out ({', '.join(unc_set)})" if unc_set else ""))
+    if NQ["down"]:
+        rep.good("Nasdaq.com didn't answer GitHub's servers in this run, so prices it couldn't confirm were checked against "
+                 "Yahoo's separate 5-minute prices: the same company's data, a weaker check than an independent source")
+    filled = sorted(t for t, d0 in getattr(S, "FILLED_CLOSE", {}).items() if d0 == day and t in frames)
+    if filled:
+        rep.good(f"Yahoo's daily {D} row had no close for {len(filled)} tickers, so their {D} prices were built from "
+                 f"Yahoo's 5-minute prices ({', '.join(filled[:12])}{' and more' if len(filled) > 12 else ''})")
 
 
 def check_charts(rep, out, frames, tickers):

@@ -199,6 +199,54 @@ def fresh_yahoo(why=""):
         print("  new Yahoo session failed:", e)
 
 
+FILLED_CLOSE = {}    # {ticker: day} whose daily bar was built from Yahoo's 5-minute prices (see fill_missing_close)
+
+
+def fill_missing_close(full, kw=None):
+    """Yahoo sometimes drops the open/high/low/close of the newest daily row for hours while keeping its volume
+    (Dec 22 2026 after 9 PM New York: SPY, AAPL, F all blank). Build that row from Yahoo's 5-minute regular-session
+    bars of the same day (open of the first, high/low of all, close of the last; Yahoo's daily volume kept) when at
+    least 70 of the 78 bars are there. -> {ticker: fixed frame}. The pages say which prices came this way."""
+    import yfinance as yf
+    want = {}
+    for t, d in full.items():
+        if len(d) and pd.isna(d["Close"].iloc[-1]) and float(d["Volume"].iloc[-1] or 0) > 0:
+            want[t] = d
+    if not want:
+        return {}
+    out, names = {}, list(want)
+    for i in range(0, len(names), 100):
+        chunk = names[i:i + 100]
+        try:
+            h = yf.download(chunk, period="5d", interval="5m", prepost=False, auto_adjust=True,
+                            group_by="ticker", threads=True, progress=False)
+        except Exception as e:
+            print("  5-minute batch failed:", e)
+            continue
+        if h is None or h.empty:
+            continue
+        top = set(h.columns.get_level_values(0))
+        for t in chunk:
+            if t not in top:
+                continue
+            d = want[t]
+            day = pd.Timestamp(d.index[-1]).tz_localize(None).normalize() if d.index.tz is not None else pd.Timestamp(d.index[-1]).normalize()
+            b = h[t].dropna(subset=["Close"])
+            b = b.tz_convert("America/New_York").tz_localize(None) if b.index.tz is not None else b
+            b = b[(b.index.normalize() == day) & (b.index.hour * 60 + b.index.minute >= 570) & (b.index.hour < 16)]
+            if len(b) < 70:
+                continue
+            d = d.copy()
+            d.iloc[-1, d.columns.get_loc("Open")] = b["Open"].iloc[0]
+            d.iloc[-1, d.columns.get_loc("High")] = b["High"].max()
+            d.iloc[-1, d.columns.get_loc("Low")] = b["Low"].min()
+            d.iloc[-1, d.columns.get_loc("Close")] = b["Close"].iloc[-1]
+            out[t] = d
+            FILLED_CLOSE[t] = day.date()
+    print(f"  Yahoo's newest daily row had no close for {len(want)} tickers; built it from 5-minute prices for {len(out)}", flush=True)
+    return out
+
+
 def download(tickers, size=100):
     import time
     import yfinance as yf
@@ -215,10 +263,10 @@ def download(tickers, size=100):
         if df.empty:
             continue
         top = set(df.columns.get_level_values(0))
-        for t in chunk:
-            if t not in top:
-                continue
-            d = df[t].dropna(subset=["Close"])
+        full = {t: df[t].dropna(how="all") for t in chunk if t in top}
+        full.update(fill_missing_close(full))
+        for t, d in full.items():
+            d = d.dropna(subset=["Close"])
             if len(d) >= 210:
                 frames[t] = d[["Open", "High", "Low", "Close", "Volume"]]
         time.sleep(1)
@@ -265,7 +313,9 @@ def download_etfs():
     df = yf.download(etfs, period="10y", interval="1d", auto_adjust=True,
                      group_by="ticker", threads=True, progress=False)
     top = set(df.columns.get_level_values(0)) if not df.empty else set()
-    return {t: df[t].dropna(subset=["Close"])[["Open", "High", "Low", "Close", "Volume"]] for t in etfs if t in top}
+    full = {t: df[t].dropna(how="all") for t in etfs if t in top}
+    full.update(fill_missing_close(full))
+    return {t: d.dropna(subset=["Close"])[["Open", "High", "Low", "Close", "Volume"]] for t, d in full.items()}
 
 
 def download_vix():
@@ -327,11 +377,13 @@ def yf_batch(tickers, size=100, **kw):
         if df.empty:
             continue
         top = set(df.columns.get_level_values(0))
-        for t in chunk:
-            if t in top:
-                d = df[t].dropna(subset=["Close"])
-                if len(d):
-                    frames[t] = d[["Open", "High", "Low", "Close", "Volume"]]
+        full = {t: df[t].dropna(how="all") for t in chunk if t in top}
+        if kw.get("interval") == "1d":
+            full.update(fill_missing_close(full))
+        for t, d in full.items():
+            d = d.dropna(subset=["Close"])
+            if len(d):
+                frames[t] = d[["Open", "High", "Low", "Close", "Volume"]]
     return frames
 
 
