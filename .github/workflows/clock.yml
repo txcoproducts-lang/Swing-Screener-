@@ -7,6 +7,8 @@ name: Clock
 #   - Paper trading and Crypto paper trading: every 30 minutes, 10:05 AM - 5:35 PM New York (market days / every day)
 #   - Nightly screener: 5:00 PM New York on market days; again at 6:15, 7:30, 9:00, 11:00 PM and 6:00, 8:30 AM if the
 #     live Stocks page still doesn't have that day's close (and no run is going)
+#   - Open rundown: 9:20 AM New York on market days if its own chain broke; built again at 9:55, 10:20, 11:00 AM and 12:00 PM
+#     if the live Open page still isn't that day's (Dec 23 2026: its waiting run was cancelled overnight, nothing restarted it)
 #   - Crypto screener: 01:30 UTC daily (Yahoo's coin bar for the day isn't there at 00:30); again at 2:30, 4:00, 6:00,
 #     9:00, 13:00 UTC if the live Crypto page is behind
 # The schedule below only restarts the chain if it ever breaks.
