@@ -78,10 +78,9 @@ UNIVERSE_NOTE = "S&amp;P 500 + Nasdaq 100"   # what the scan holds, for the page
 
 def _nasdaq_rows(url, **params):
     """The rows of a Nasdaq.com data table (their public site API), wherever they sit in the JSON."""
-    import requests
-    j = requests.get(url, params=params, timeout=60, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-                     "Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
-                     "Referer": "https://www.nasdaq.com/"}).json()
+    import verify                         # a browser-like connection: plain requests hang on Nasdaq.com since Dec 17 2026
+    j = verify.http_get(url, params=params, timeout=60, headers={"Accept": "application/json, text/plain, */*",
+                        "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"}).json()
 
     def find(o):
         if isinstance(o, dict):

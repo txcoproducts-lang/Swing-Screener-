@@ -69,20 +69,63 @@ def num(s):
 
 
 # ------------------------------------------------------------------ second sources
+NQ = {"fails": 0, "down": False}   # Nasdaq.com in this run: after 4 failures in a row, stop asking (see _get)
+USED = set()                      # which second sources answered for stocks, for the page's check lines
+
+
+def http_get(url, params=None, headers=None, timeout=12):
+    """GET with a Chrome-like connection (curl_cffi, which yfinance already installs). Since Dec 17 2026 Nasdaq.com
+    lets plain Python requests from GitHub's runners hang until they time out, and answers a browser-like one in 0.2 s."""
+    try:
+        from curl_cffi import requests as cr
+        return cr.get(url, params=params, headers=headers, timeout=timeout, impersonate="chrome")
+    except ImportError:
+        import requests
+        return requests.get(url, params=params, headers=headers, timeout=timeout)
+
+
 def _get(url, params=None, nasdaq=False, tries=3):
-    import requests
-    hd = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json, text/plain, */*"}
+    hd = {"Accept": "application/json, text/plain, */*"}
     if nasdaq:
+        if NQ["down"]:                    # it stopped answering earlier in this run: don't spend hours on timeouts
+            return None
         hd.update({"Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"})
+        tries = min(tries, 2)
     for i in range(tries):
         try:
-            r = requests.get(url, params=params, headers=hd, timeout=20)
+            r = http_get(url, params=params, headers=hd, timeout=12)
             if r.status_code == 200:
+                if nasdaq:
+                    NQ["fails"] = 0
                 return r.json()
         except Exception:
             pass
         time.sleep(1.5 * (i + 1))
+    if nasdaq:
+        NQ["fails"] += 1
+        if NQ["fails"] >= 4 and not NQ["down"]:
+            NQ["down"] = True
+            print("  Nasdaq.com stopped answering (4 failures in a row); using CNBC as the second source for the rest of this run", flush=True)
     return None
+
+
+def cnbc_daily(t):
+    """{date: close} for the last ~2 weeks from CNBC's price history (a third source, used when Nasdaq.com fails)."""
+    sym = t.replace("-", ".")
+    a, b = dt.date.today() - dt.timedelta(days=15), dt.date.today() + dt.timedelta(days=1)
+    j = _get(f"https://ts-api.cnbc.com/harmony/app/bars/{sym}/1D/{a:%Y%m%d}000000/{b:%Y%m%d}000000/adjusted/EST5EDT.json", tries=2)
+    out = {}
+    for r in ((j or {}).get("barData") or {}).get("priceBars") or []:
+        try:
+            out[dt.datetime.strptime(str(r["tradeTime"])[:8], "%Y%m%d").date()] = float(r["close"])
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
+
+
+def src2():
+    """How the page names the second source(s) that answered for stocks in this run."""
+    return " and ".join(x for x in ("Nasdaq.com", "CNBC") if x in USED) or "Nasdaq.com"
 
 
 def nq_sym(t):
@@ -207,7 +250,7 @@ class Report:
 
 # ------------------------------------------------------------------ stocks (screener.py)
 def _cross(rep, frames, tickers, day, kind, tol, live, label, redownload=None):
-    """Compare each ticker's close on `day` with Nasdaq.com. -> (checked, matched, unchecked, mismatched list)."""
+    """Compare each ticker's close on `day` with Nasdaq.com (CNBC when Nasdaq.com doesn't answer). -> (checked, matched, unchecked, mismatched list)."""
     bad, unchecked, matched = [], [], 0
     for t in tickers:
         d = frames.get(t)
@@ -221,6 +264,12 @@ def _cross(rep, frames, tickers, day, kind, tol, live, label, redownload=None):
             if theirs is None:                      # their history can post late: the closing quote has it too
                 p, state, _ = nasdaq_last(t, kind, day)
                 theirs = p if state == "closed" else None
+            if theirs is not None:
+                USED.add("Nasdaq.com")
+            else:                                   # Nasdaq.com didn't answer: CNBC's daily closes
+                theirs = cnbc_daily(t).get(day)
+                if theirs is not None:
+                    USED.add("CNBC")
         time.sleep(0.15)
         if theirs is None:
             unchecked.append(t)
@@ -308,10 +357,10 @@ def _check_stocks_once(S, rep, frames, etfs, sp500, day, live):
     both = [t for t in unc if t in no5]             # checked by neither: can't go on the page unchecked
     if bad or both:
         rep.fail("SPY / sector ETF prices not confirmed: "
-                 + ", ".join([f"{t} {a:.2f} vs Nasdaq.com {b:.2f}" for t, a, b in bad] + [f"{t} (no second price at all)" for t in both]))
+                 + ", ".join([f"{t} {a:.2f} vs {src2()} {b:.2f}" for t, a, b in bad] + [f"{t} (no second price at all)" for t in both]))
     else:
-        rep.good(f"SPY and the sector ETFs' {D} {'latest prices' if live else 'closes'} match Nasdaq.com "
-                 f"(within {TOL['live' if live else 'etf']}%)" + (f", except {', '.join(unc)}, which Nasdaq.com didn't answer for "
+        rep.good(f"SPY and the sector ETFs' {D} {'latest prices' if live else 'closes'} match {src2()} "
+                 f"(within {TOL['live' if live else 'etf']}%)" + (f", except {', '.join(unc)}, which {src2()} didn't answer for "
                                                                    "and Yahoo's 5-minute prices confirm" if unc else ""))
         rep.spy = float(etfs["SPY"]["Close"].iloc[-1])
     if rep.bad:
@@ -335,21 +384,21 @@ def _check_stocks_once(S, rep, frames, etfs, sp500, day, live):
     m, unc, bad = _cross(rep, frames, todo, day, "stocks", TOL["live"] if live else TOL["stock"], live, "stock", redl)
     k = m + len(bad)
     if len(unc) > MAX_UNCHECKED * len(todo):
-        rep.fail(f"Nasdaq.com couldn't confirm {len(unc)} of {len(todo)} stock prices (it may be down)")
+        rep.fail(f"{src2()} couldn't confirm {len(unc)} of {len(todo)} stock prices (it may be down)")
         return
     if k and len(bad) > MAX_BAD * k:
-        rep.fail(f"{len(bad)} of {k} stock prices disagree with Nasdaq.com: "
+        rep.fail(f"{len(bad)} of {k} stock prices disagree with {src2()}: "
                  + ", ".join(f"{t} {a:.2f} vs {b:.2f}" for t, a, b in bad[:15]))
         return
     for t, a, b in bad:
-        rep.drop(t, f"Yahoo {a:.2f} vs Nasdaq.com {b:.2f}"); frames.pop(t, None)
+        rep.drop(t, f"Yahoo {a:.2f} vs {src2()} {b:.2f}"); frames.pop(t, None)
     unc_set = [t for t in unc if t in setups]
     for t in unc_set:                               # a setup the user might buy has to be confirmed
-        rep.drop(t, "Nasdaq.com has no price for it, so it couldn't be confirmed"); frames.pop(t, None)
+        rep.drop(t, f"{src2()} has no price for it, so it couldn't be confirmed"); frames.pop(t, None)
     parts = [f"all {len(setups)} buy setups" if setups else "", f"{min(len(jumps), 60)} big one-day moves" if jumps else "", f"{len(rnd)} at random"]
-    rep.good(f"{m} of {k} stock prices checked against Nasdaq.com match ({', '.join(x for x in parts if x)})"
+    rep.good(f"{m} of {k} stock prices checked against {src2()} match ({', '.join(x for x in parts if x)})"
              + (f"; left out because they didn't match: {', '.join(t for t, _, _ in bad)}" if bad else "")
-             + (f"; {len(unc_set)} setups Nasdaq.com has no price for are left out ({', '.join(unc_set)})" if unc_set else ""))
+             + (f"; {len(unc_set)} setups {src2()} has no price for are left out ({', '.join(unc_set)})" if unc_set else ""))
 
 
 def check_charts(rep, out, frames, tickers):
