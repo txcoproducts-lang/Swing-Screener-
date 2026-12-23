@@ -1,0 +1,28 @@
+list,rank,ticker,sector,close,rs,added,price,vol1,vol5,call_exp,call_dte,call_strike,call_delta,call_oi,call_quote,call_fits,call_premium,call_misses,ai_rank,why
+nu,1,OKTA,Information Technology,206.5399932861328,96,,,2296258.0,16272058.0,2027-01-08,24.0,180.0,0.7965888686407074,13.0,live,0.0,31.875,oi,,
+nu,2,HUM,Health Care,417.0299987792969,94,,,2498558.0,8657158.0,,,,,,,,,,,
+nu,3,TNGX,Health Care,25.799999237060547,93,,,3572443.0,14415443.0,,,,,,,,,,,
+nu,4,NET,Information Technology,343.5400085449219,91,,,12162777.0,54281077.0,2026-12-31,16.0,315.0,0.743135158864869,88.0,live,0.0,38.125,oi,,
+nu,5,SLDE,Financials,25.549999237060547,90,,,1376437.0,7908437.0,,,,,,,,,,,
+nu,6,FFIV,Information Technology,410.67999267578125,81,,,1297353.0,6473153.0,2027-01-15,31.0,370.0,0.768414314581258,173.0,live,0.0,51.45,dte+oi,,
+nu,7,IOT,Information Technology,41.439998626708984,71,,,4553357.0,21587357.0,,,,,,,,,,,
+nu,8,CURB,Financials,29.559999465942383,70,,,1696136.0,8045036.0,2027-03-19,94.0,30.0,0.5235109033327644,6.0,last,0.0,1.82,dte+oi,,
+nu,9,BEAM,Health Care,28.049999237060547,68,,,1796940.0,7774640.0,,,,,,,,,,,
+nu,10,WPM,Materials,132.08999633789062,50,,,1121558.0,9453958.0,,,,,,,,,,,
+bo,1,SLN,Health Care,19.920000076293945,99,,,1323808.0,3575208.0,,,,,,,,,,,
+bo,2,BRZE,Information Technology,46.650001525878906,97,,,2651099.0,20645199.0,,,,,,,,,,,
+bo,3,OPCH,Health Care,31.469999313354492,83,,,3926292.0,15707292.0,,,,,,,,,,,
+bo,4,INSM,Health Care,170.1999969482422,89,,,5635922.0,24840622.0,2026-12-31,16.0,170.0,0.562105669816572,7.0,last,0.0,1.75,oi,,
+bo,5,PTC,Information Technology,196.3000030517578,93,,,1340964.0,6821164.0,,,,,,,,,,,
+bo,6,SNY,Health Care,52.959999084472656,84,,,2355038.0,13935538.0,2027-01-15,31.0,52.5,0.5779898685493985,3488.0,live,0.0,1.85,dte,,
+bo,7,PG,Consumer Staples,171.83999633789062,79,,,9057223.0,40147223.0,,,,,,,,,,,
+bo,8,SUI,Real Estate,118.5,51,,,983331.0,5162131.0,,,,,,,,,,,
+bo,9,VRNS,Information Technology,49.619998931884766,93,,,3324989.0,30644189.0,,,,,,,,,,,
+bo,10,CME,Financials,313.010009765625,76,,,2812740.0,10620640.0,,,,,,,,,,,
+ai,1,MRNA,Health Care,218.6300048828125,99,2026-10-02,190.01,5614281.0,32537481.0,2026-12-31,16.0,195.0,0.7654240959060632,29.0,live,0.0,30.200000000000003,oi,1.0,+50% in 3 months and +642% in 12; 19% below its 52-week high; strong industry (Biotechnology)
+ai,2,XERS,Health Care,20.239999771118164,99,2026-12-04,18.94,4193750.0,15020950.0,,,,,,,,,,3.0,+160% in 3 months and +182% in 12; at its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,3,NTSK,Information Technology,34.04999923706055,99,2026-12-02,28.32,7647276.0,64907676.0,2027-01-15,31.0,35.0,0.5045448318696828,2454.0,live,0.0,2.75,dte,4.0,+97% in 3 months and +64% in 12; 8% below its 52-week high; strong industry (Computer Software: Prepackaged Software)
+ai,4,BNAI,Information Technology,15.34000015258789,98,2026-12-09,16.96,884702.0,9267002.0,,,,,,,,,,9.0,+124% in 3 months and +495% in 12; 76% below its 52-week high; strong industry (EDP Services)
+ai,5,SLS,Health Care,11.380000114440918,98,2026-12-02,16.67,21091646.0,64211046.0,,,,,,,,,,10.0,-2% in 3 months and +461% in 12; 41% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,6,TXG,Industrials,61.0099983215332,98,2026-12-04,60.79,1665717.0,12972917.0,,,,,,,,,,11.0,-16% in 3 months and +295% in 12; 38% below its 52-week high; strong industry (Biotechnology: Laboratory Analytical Instruments)
+ai,7,PAYS,Information Technology,13.050000190734863,98,2026-12-07,13.29,680739.0,4491839.0,,,,,,,,,,14.0,+10% in 3 months and +138% in 12; 16% below its 52-week high; strong industry (EDP Services)

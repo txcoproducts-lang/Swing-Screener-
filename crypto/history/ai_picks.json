@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-13",
+ "as_of": "2026-12-21",
  "picks": [
   {
    "ticker": "ZEC",
@@ -18,12 +18,6 @@
    "added": "2026-10-10",
    "price": 0.189363,
    "spy": 82912.23
-  },
-  {
-   "ticker": "STX",
-   "added": "2026-10-11",
-   "price": 0.398661,
-   "spy": 83679.47
   },
   {
    "ticker": "RAY",
@@ -60,6 +54,12 @@
    "added": "2026-12-04",
    "price": 0.105643,
    "spy": 45358.29
+  },
+  {
+   "ticker": "PEPE",
+   "added": "2026-12-16",
+   "price": 3.63e-06,
+   "spy": 43982.33
   }
  ],
  "closed": [
@@ -131,6 +131,16 @@
    "dropped": "2026-12-04",
    "out": 282.968,
    "spy_out": 45358.29,
+   "why": "fell out of the top 20"
+  },
+  {
+   "ticker": "STX",
+   "added": "2026-10-11",
+   "price": 0.398661,
+   "spy": 83679.47,
+   "dropped": "2026-12-16",
+   "out": 0.1702,
+   "spy_out": 43982.33,
    "why": "fell out of the top 20"
   }
  ]

@@ -1,0 +1,33 @@
+list,rank,ticker,sector,close,rs,added,price,vol1,vol5,call_exp,call_dte,call_strike,call_delta,call_oi,call_quote,call_fits,call_premium,call_misses,ai_rank,why
+nu,1,TXG,Industrials,71.66999816894531,99,,,3140622.0,12404422.0,,,,,,,,,,,
+nu,2,JLHL,Consumer Discretionary,10.539999961853027,97,,,66742.0,779242.0,,,,,,,,,,,
+nu,3,P,Information Technology,121.16000366210938,94,,,3014043.0,13863843.0,2027-01-15,30.0,115.0,0.6427530489378557,2518.0,live,3.0,13.75,,,
+nu,4,GTLB,Information Technology,49.25,92,,,3602811.0,15010211.0,,,,,,,,,,,
+nu,5,A,Health Care,183.41000366210938,90,,,2025046.0,8258746.0,2027-01-15,30.0,170.0,0.7767640167536883,203.0,live,0.0,15.9,oi,,
+nu,6,CMBT,Consumer Discretionary,18.059999465942383,89,,,1305295.0,5652095.0,,,,,,,,,,,
+nu,7,HRB,Consumer Discretionary,48.459999084472656,86,,,3671699.0,11225399.0,,,,,,,,,,,
+nu,8,EXPD,Industrials,196.49000549316406,80,,,1131887.0,4862787.0,,,,,,,,,,,
+nu,9,VIK,Consumer Discretionary,95.12000274658203,79,,,3802277.0,19323877.0,2027-01-15,30.0,95.0,0.5402302842429947,1758.0,live,1.0,4.35,,,
+nu,10,TRLV,Health Care,10.640000343322754,77,,,2277125.0,32743725.0,,,,,,,,,,,
+nu,11,OC,Industrials,129.07000732421875,69,,,2373657.0,7358257.0,,,,,,,,,,,
+nu,12,VTR,Real Estate,88.30999755859375,61,,,4320249.0,15661449.0,,,,,,,,,,,
+nu,13,XENE,Health Care,52.86000061035156,51,,,10335373.0,15136573.0,,,,,,,,,,,
+nu,14,GMED,Health Care,78.44000244140625,49,,,1959236.0,8124536.0,,,,,,,,,,,
+nu,15,EYE,Health Care,18.450000762939453,35,,,2589337.0,11104237.0,,,,,,,,,,,
+bo,1,SLN,Health Care,19.899999618530273,99,,,847908.0,3456508.0,,,,,,,,,,,
+bo,2,BRZE,Information Technology,46.560001373291016,97,,,3340864.0,22184764.0,,,,,,,,,,,
+bo,3,SGRY,Health Care,25.959999084472656,97,,,1564933.0,6316433.0,,,,,,,,,,,
+bo,4,INSM,Health Care,169.89999389648438,87,,,6477057.0,25755857.0,2026-12-31,15.0,170.0,0.5255805507519196,7.0,last,0.0,1.75,oi,,
+bo,5,PTC,Information Technology,196.49000549316406,91,,,1045056.0,6609156.0,,,,,,,,,,,
+bo,6,OPCH,Health Care,31.450000762939453,81,,,3239066.0,16108166.0,,,,,,,,,,,
+bo,7,VRNS,Information Technology,49.709999084472656,92,,,2814919.0,27012519.0,,,,,,,,,,,
+bo,8,SUI,Real Estate,118.7300033569336,50,,,1589730.0,5749930.0,,,,,,,,,,,
+bo,9,A,Health Care,183.41000366210938,90,,,2025046.0,8258746.0,2027-01-15,30.0,170.0,0.7767640167536883,203.0,live,0.0,15.9,oi,,
+bo,10,AMT,Real Estate,195.61000061035156,71,,,4161315.0,16211715.0,,,,,,,,,,,
+ai,1,MRNA,Health Care,220.8300018310547,99,2026-10-02,190.01,6503121.0,32770021.0,2027-01-15,30.0,210.0,0.6326913525654578,3240.0,live,3.0,28.1,,1.0,+40% in 3 months and +638% in 12; 18% below its 52-week high; strong industry (Biotechnology)
+ai,2,XERS,Health Care,20.079999923706055,99,2026-12-04,18.94,1927188.0,14222688.0,,,,,,,,,,3.0,+146% in 3 months and +185% in 12; 1% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
+ai,3,NTSK,Information Technology,35.68000030517578,99,2026-12-02,28.32,11039455.0,63831755.0,2027-01-15,30.0,35.0,0.5849495165249352,2454.0,live,3.0,3.6,,4.0,+107% in 3 months and +87% in 12; 4% below its 52-week high; strong industry (Computer Software: Prepackaged Software)
+ai,4,TXG,Industrials,71.66999816894531,99,2026-12-04,60.79,3140622.0,12404422.0,,,,,,,,,,5.0,-7% in 3 months and +355% in 12; 27% below its 52-week high; strong industry (Biotechnology: Laboratory Analytical Instruments)
+ai,5,BNAI,Information Technology,14.489999771118164,98,2026-12-09,16.96,527736.0,6088336.0,,,,,,,,,,8.0,+106% in 3 months and +587% in 12; 77% below its 52-week high; strong industry (EDP Services)
+ai,6,PAYS,Information Technology,13.800000190734863,98,2026-12-07,13.29,641571.0,4107971.0,,,,,,,,,,12.0,+11% in 3 months and +157% in 12; 12% below its 52-week high; strong industry (EDP Services)
+ai,7,SLS,Health Care,10.720000267028809,98,2026-12-02,16.67,11477242.0,66701942.0,2027-01-15,30.0,10.0,0.6518952710264634,26529.0,live,1.0,1.7000000000000002,,13.0,-7% in 3 months and +425% in 12; 44% below its 52-week high; strong industry (Biotechnology: Pharmaceutical Preparations)
