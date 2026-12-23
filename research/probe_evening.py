@@ -1,6 +1,13 @@
-import re, time, urllib.request
-print("START")
-for p in ("", "open/", "crypto/", "ovtlyr/"):
-    h = urllib.request.urlopen(f"https://txcoproducts-lang.github.io/Swing-Screener-/{p}?v={int(time.time())}", timeout=30).read().decode()
-    print(p or "stocks", len(h), re.findall(r'name="open-day" content="[0-9-]+"', h), re.findall(r"Data checked [^<]{0,60}", h)[:1])
-print("END")
+import sys, time, datetime as dt, pandas as pd
+sys.path.insert(0, ".")
+import screener as S, open_page as O
+print("START", flush=True); t0 = time.time()
+tk = pd.read_csv("history/screener_2026-12-16.csv").ticker.tolist()[:150]
+fr = S.download_with_retry(tk); print(f"stocks {len(fr)} {time.time()-t0:.0f}s", flush=True)
+et = S.yf_batch(list(S.SECTOR_ETF.values()), period="2y", interval="1d")
+now = pd.Timestamp.now(tz=O.NY); today = now.date()
+print(et["SPY"].tail(3).to_string())
+O.fix_today(et, today, "ETFs"); O.fix_today(fr, today, "Stocks"); print(f"{time.time()-t0:.0f}s", flush=True)
+pr, su = O.check_data(fr, et, today, pd.Timestamp.now(tz=O.NY)); print("PROBLEMS", pr); print(su); print(f"{time.time()-t0:.0f}s")
+h = S.yf_batch(["SPY"], period="5d", interval="5m", prepost=False)["SPY"]; print(h.tail(2).to_string(), h.index.tz)
+t1 = time.time(); u = S.get_universe(); print("universe", len(u[0]), f"{time.time()-t1:.0f}s"); print("END")
