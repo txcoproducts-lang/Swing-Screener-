@@ -233,12 +233,15 @@ def prepare(today):
     print(f"{ct(now_utc())}: getting the stock lists and last night's daily bars", flush=True)
     if DEMO:
         return demo_prepare(today)
-    for i in range(4):                     # Nasdaq.com's all-US list sometimes fails; without it only the S&P 500 is left
-        tickers, sectors, subs, sp500 = S.get_universe()
+    for i in range(2):                     # Nasdaq.com's all-US list often fails from GitHub (it turns away scripts since
+        tickers, sectors, subs, sp500 = S.get_universe()          # Dec 17 2026); without it only the S&P 500 is left
         if len(tickers) >= 2000:
+            save_universe(tickers, sectors, subs)
             break
         print(f"  only {len(tickers)} stocks listed; trying the full list again in a minute", flush=True)
         time.sleep(60)
+    else:
+        tickers = sorted(set(tickers) | add_saved_universe(sectors, subs))
     frames = S.download_with_retry(sorted(sp500))
     etfs = list(S.SECTOR_ETF.values())
     return tickers, sectors, subs, sp500, frames, etfs
@@ -274,6 +277,46 @@ def fill_last_close(frames, today, Q):
         frames[t] = pd.concat([d, pd.DataFrame(dict(Open=c, High=c, Low=c, Close=float(c), Volume=v.get("v") or 0), index=[ix])])
         n += 1
     print(f"  {len(miss)} daily bar sets ended before {ld:%b %d}; added that close for {n} from {src}", flush=True)
+
+
+CACHE = os.path.join(".movers-cache", "universe.json")    # kept between runs by the workflow's cache step
+
+
+def save_universe(tickers, sectors, subs):
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE, "w") as f:
+            json.dump(dict(saved=dt.date.today().isoformat(), t={t: [sectors.get(t, ""), subs.get(t, "")] for t in tickers}), f)
+    except Exception as e:
+        print("  saving the stock list failed:", e, flush=True)
+
+
+def add_saved_universe(sectors, subs):
+    """Every US stock with its sector without Nasdaq.com: the list saved by an earlier run, else the one the live
+    Stocks page carries (its search data). S&P 500 stocks keep their GICS sector."""
+    try:
+        with open(CACHE) as f:
+            j = json.load(f)
+        got = {t: v for t, v in j["t"].items() if v[0] in S.SECTOR_ETF}
+        if len(got) >= 2000:
+            for t, (sec, sub) in got.items():
+                sectors.setdefault(t, sec)
+                subs.setdefault(t, sub)
+            print(f"  using the stock list saved {j.get('saved')}: {len(got)} stocks", flush=True)
+            return set(got)
+    except Exception as e:
+        print("  no saved stock list:", e, flush=True)
+    try:
+        import requests
+        sig = requests.get(f"{SITE}data/signals.json?v={int(time.time())}", timeout=60).json()
+        got = {t: e.get("g") for t, e in (sig.get("t") or {}).items() if e.get("g") in S.SECTOR_ETF and e.get("g") != "S&P 500"}
+        for t, sec in got.items():
+            sectors.setdefault(t, sec)
+        print(f"  using the live Stocks page's stock list: {len(got)} stocks", flush=True)
+        return set(got)
+    except Exception as e:
+        print("  the live page's stock list failed too, S&P 500 only:", e, flush=True)
+        return set()
 
 
 def run(today, prep=None):

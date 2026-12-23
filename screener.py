@@ -202,19 +202,25 @@ def fresh_yahoo(why=""):
 FILLED_CLOSE = {}    # {ticker: day} whose daily bar was built from Yahoo's 5-minute prices (see fill_missing_close)
 
 
+EARLY_CLOSE = {"2026-12-24", "2027-11-26"}   # 1 PM New York closes: 42 five-minute bars, not 78
+
+
 def fill_missing_close(full, kw=None):
     """Yahoo sometimes drops the open/high/low/close of the newest daily row for hours while keeping its volume
     (Dec 22 2026 after 9 PM New York: SPY, AAPL, F all blank). Build that row from Yahoo's 5-minute regular-session
     bars of the same day (open of the first, high/low of all, close of the last; Yahoo's daily volume kept) when at
-    least 70 of the 78 bars are there. -> {ticker: fixed frame}. The pages say which prices came this way."""
+    least 70 of the 78 bars are there. -> {ticker: fixed frame}. The pages say which prices came this way.
+    The blank can last into the next session (Dec 23 2026: Dec 22 still blank at 10 AM, so "last close" was Dec 21's), so
+    the last 4 rows are looked at, not only the newest."""
     import yfinance as yf
-    want = {}
+    want, blank = {}, {}
     for t, d in full.items():
-        if len(d) and pd.isna(d["Close"].iloc[-1]) and float(d["Volume"].iloc[-1] or 0) > 0:
-            want[t] = d
+        rows = [i for i in range(max(0, len(d) - 4), len(d)) if pd.isna(d["Close"].iloc[i]) and float(d["Volume"].iloc[i] or 0) > 0]
+        if rows:
+            want[t], blank[t] = d, rows
     if not want:
         return {}
-    out, names = {}, list(want)
+    out, names, days = {}, list(want), {}
     for i in range(0, len(names), 100):
         chunk = names[i:i + 100]
         try:
@@ -229,21 +235,24 @@ def fill_missing_close(full, kw=None):
         for t in chunk:
             if t not in top:
                 continue
-            d = want[t]
-            day = pd.Timestamp(d.index[-1]).tz_localize(None).normalize() if d.index.tz is not None else pd.Timestamp(d.index[-1]).normalize()
-            b = h[t].dropna(subset=["Close"])
-            b = b.tz_convert("America/New_York").tz_localize(None) if b.index.tz is not None else b
-            b = b[(b.index.normalize() == day) & (b.index.hour * 60 + b.index.minute >= 570) & (b.index.hour < 16)]
-            if len(b) < 70:
-                continue
-            d = d.copy()
-            d.iloc[-1, d.columns.get_loc("Open")] = b["Open"].iloc[0]
-            d.iloc[-1, d.columns.get_loc("High")] = b["High"].max()
-            d.iloc[-1, d.columns.get_loc("Low")] = b["Low"].min()
-            d.iloc[-1, d.columns.get_loc("Close")] = b["Close"].iloc[-1]
-            out[t] = d
-            FILLED_CLOSE[t] = day.date()
-    print(f"  Yahoo's newest daily row had no close for {len(want)} tickers; built it from 5-minute prices for {len(out)}", flush=True)
+            d = want[t].copy()
+            m = h[t].dropna(subset=["Close"])
+            m = m.tz_convert("America/New_York").tz_localize(None) if m.index.tz is not None else m
+            m = m[(m.index.hour * 60 + m.index.minute >= 570) & (m.index.hour < 16)]
+            for i in blank[t]:
+                day = pd.Timestamp(d.index[i])
+                day = (day.tz_localize(None) if day.tzinfo else day).normalize()
+                b = m[m.index.normalize() == day]
+                if len(b) < (38 if str(day.date()) in EARLY_CLOSE else 70):
+                    continue
+                d.iloc[i, d.columns.get_loc("Open")] = b["Open"].iloc[0]
+                d.iloc[i, d.columns.get_loc("High")] = b["High"].max()
+                d.iloc[i, d.columns.get_loc("Low")] = b["Low"].min()
+                d.iloc[i, d.columns.get_loc("Close")] = b["Close"].iloc[-1]
+                out[t] = d
+                FILLED_CLOSE[t] = day.date()
+                days[str(day.date())] = days.get(str(day.date()), 0) + 1
+    print(f"  Yahoo's daily rows had no close for {len(want)} tickers; built from 5-minute prices: {days or 'none'}", flush=True)
     return out
 
 
