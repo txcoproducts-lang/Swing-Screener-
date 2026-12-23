@@ -45,6 +45,13 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Last stock list (for mornings when Nasdaq.com doesn't answer)
+        uses: actions/cache@v4
+        with:
+          path: .movers-cache
+          key: movers-universe-${{ github.run_id }}
+          restore-keys: movers-universe-
+
       - name: Wait, get ready and scan
         env:
           MODE: ${{ inputs.mode || 'wait' }}
