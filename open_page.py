@@ -614,6 +614,14 @@ def fix_today(frames, today, what):
     is kept whenever it is real, because its open is the official opening price; the first 5-minute bar's open can be off
     by a few tenths of a percent (Dec 7: SPY 723.27 vs the official 724.86)."""
     import time
+    # Late in the evening Yahoo's daily bar for the day can have no close (Dec 22, 2026, 9 PM New York), so the whole day is
+    # dropped. When most tickers lack the day although it traded, build it from the 5-minute bars.
+    gone = [t for t, d in frames.items() if d.index[-1].date() < today]
+    if len(gone) > 0.5 * len(frames) and intraday_today(["SPY"], today):
+        for t, r in intraday_today(gone, today).items():
+            d = frames[t]
+            frames[t] = pd.concat([d, pd.DataFrame([r], index=pd.DatetimeIndex([pd.Timestamp(today)], tz=d.index.tz))[list(d.columns)]])
+        print(f"{what}: {len(gone)} had no bar for {today}, {sum(frames[t].index[-1].date() == today for t in gone)} built from 5-minute bars", flush=True)
     stale = [t for t, d in frames.items() if _stale(d, today)]
     print(f"{what}: {len(stale)} of {len(frames)} have a copy of the last bar as today's bar", flush=True)
     for _ in range(3):
@@ -647,6 +655,20 @@ def liquid(d, today):
     """A stock the screener can list (price and 20-day volume before today, the screener's own cutoffs)."""
     p = d[d.index.date < today]
     return len(p) >= 200 and p.Close.iloc[-1] >= S.CFG["MIN_PRICE"] and p.Volume.iloc[-20:].mean() >= S.CFG["MIN_AVG_VOL"]
+
+
+def nasdaq_up():
+    """Does Nasdaq.com answer at all? Two short tries. From Dec 17, 2026 it stopped answering GitHub's machines, and waiting
+    for every ticker took hours."""
+    import verify as V
+    return V._get("https://api.nasdaq.com/api/quote/SPY/info", dict(assetclass="etf"), nasdaq=True, tries=2) is not None
+
+
+def yahoo_confirms(d, minute):
+    """Nasdaq.com is down: is the daily bar's latest price one the stock really traded at, by Yahoo's 1-minute prices
+    (a separate download)? The daily bar is a few minutes older, so it must fall inside the day's 1-minute range."""
+    c = float(d.Close.iloc[-1])
+    return float(minute.Low.min()) * 0.997 <= c <= float(minute.High.max()) * 1.003
 
 
 def check_data(frames, etfs, today, nowny):
@@ -694,11 +716,12 @@ def check_data(frames, etfs, today, nowny):
     # a second, independent source (2026-12-07, the user's "double and triple check" rule): Nasdaq.com's own latest
     # trade for SPY and the sector ETFs ...
     nq_bad, nq_none = [], []
+    nq_ok = nasdaq_up()
     for t in tick:
         d = etfs.get(t)
         if d is None or not len(d):
             continue
-        p, _, _ = V.nasdaq_last(t, "etf")
+        p = V.nasdaq_last(t, "etf")[0] if nq_ok else None
         if p is None:
             nq_none.append(t)
         elif V.pct(d.Close.iloc[-1], p) > LAST_TOL:
@@ -708,17 +731,20 @@ def check_data(frames, etfs, today, nowny):
     # ... and for every liquid stock that has traded (user, Dec 8: leave out only the tickers that can't be confirmed,
     # never the whole page). Yahoo's latest 1-minute price is downloaded again at the same moment as Nasdaq.com's; a
     # confirmed stock's price is set to it, a stock that disagrees or that neither answers for is left out of the
-    # page's lists (its bar for today is dropped) and named in the check line.
+    # page's lists (its bar for today is dropped) and named in the check line. If Nasdaq.com is down altogether, each
+    # stock is confirmed by Yahoo's 1-minute prices alone, and the check line says so.
     pool = [t for t in liq if has(t)]
     fresh = S.yf_batch(pool, period="1d", interval="1m", prepost=False)
-    with ThreadPoolExecutor(6) as ex:
-        nq = dict(zip(pool, ex.map(lambda t: V.nasdaq_last(t)[0], pool)))
+    nq = {}
+    if nq_ok:
+        with ThreadPoolExecutor(6) as ex:
+            nq = dict(zip(pool, ex.map(lambda t: V.nasdaq_last(t)[0], pool)))
     ok, bad, none = [], [], []
     for t in pool:
         y, p = fresh.get(t), nq.get(t)
-        if y is None or not len(y) or p is None:
+        if y is None or not len(y) or (nq_ok and p is None):
             none.append(t)
-        elif V.pct(y.Close.iloc[-1], p) <= 1.0:
+        elif (V.pct(y.Close.iloc[-1], p) <= 1.0) if nq_ok else yahoo_confirms(frames[t], y):
             ok.append(t)
             d = frames[t].copy()
             px = float(y.Close.iloc[-1])
@@ -730,16 +756,20 @@ def check_data(frames, etfs, today, nowny):
             bad.append(t)
     answered = len(ok) + len(bad)
     if answered and len(bad) > 0.3 * answered:     # a third disagreeing = a feed problem, not a few odd stocks: try again
-        probs.append(f"stocks vs Nasdaq.com: only {len(ok)} of {answered} liquid stocks' latest prices match")
+        probs.append(f"stocks vs {'Nasdaq.com' if nq_ok else "Yahoo's 1-minute prices"}: only {len(ok)} of {answered} liquid stocks' latest prices match")
     elif not probs:
         for t in bad + none:
             frames[t] = frames[t].iloc[:-1]
     ct = nowny.tz_convert("America/Chicago")
     lo = bad + none
+    if not nq_ok and len(none) > 0.5 * max(len(pool), 1):      # neither source answers: never publish an empty page
+        probs.append(f"stocks: Nasdaq.com didn't answer and Yahoo's 1-minute prices are missing for {len(none)} of {len(pool)}")
     summary = (f"Data checked {ct:%a %b} {ct.day} {ct:%-I:%M %p} CT: SPY and the 11 sector ETFs' open, last close and latest price "
-               f"match Yahoo's 5-minute prices" + (", and their latest prices match Nasdaq.com" if not nq_none else
+               f"match Yahoo's 5-minute prices" + (" (Nasdaq.com, the usual second source, didn't answer)" if not nq_ok else
+               ", and their latest prices match Nasdaq.com" if not nq_none else
                f"; their latest prices match Nasdaq.com except {', '.join(nq_none)} (Nasdaq.com didn't answer)")
-               + f"; {len(ok):,} of {len(pool):,} liquid stocks that have traded match Nasdaq.com's latest price (within 1%)"
+               + f"; {len(ok):,} of {len(pool):,} liquid stocks that have traded match "
+               + ("Nasdaq.com's latest price (within 1%)" if nq_ok else "Yahoo's separate 1-minute prices")
                + (f"; left out because they couldn't be confirmed ({len(lo)}): {', '.join(lo[:40])}{' and more' if len(lo) > 40 else ''}" if lo else ""))
     return probs, summary
 
