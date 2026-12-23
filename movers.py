@@ -291,9 +291,53 @@ def save_universe(tickers, sectors, subs):
         print("  saving the stock list failed:", e, flush=True)
 
 
+YH_SECTOR = {"Technology": "Information Technology", "Healthcare": "Health Care", "Financial Services": "Financials",
+             "Consumer Cyclical": "Consumer Discretionary", "Consumer Defensive": "Consumer Staples",
+             "Communication Services": "Communication Services", "Industrials": "Industrials", "Energy": "Energy",
+             "Utilities": "Utilities", "Real Estate": "Real Estate", "Basic Materials": "Materials"}   # Yahoo -> the page's
+
+
+def yahoo_universe():
+    """{ticker: sector} for every US-listed stock over $1 trading 300k+ shares a day, from Yahoo's stock screener, one
+    sector at a time (so each stock's sector is known)."""
+    import yfinance as yf
+    from yfinance import EquityQuery as Q
+    out = {}
+    for ysec, sec in YH_SECTOR.items():
+        q = Q("and", [Q("eq", ["region", "us"]), Q("is-in", ["exchange", "NMS", "NYQ", "ASE", "NGM", "NCM"]),
+                      Q("eq", ["sector", ysec]), Q("gt", ["intradayprice", S.CFG.get("LISTED_MIN", 1)]),
+                      Q("gt", ["avgdailyvol3m", MIN_AVG_VOL])])
+        for page in range(20):
+            r = None
+            for i in range(3):
+                try:
+                    r = yf.screen(q, offset=page * 250, size=250, sortField="ticker", sortAsc=True)
+                    break
+                except Exception as e:
+                    print(f"  Yahoo screener ({ysec}, page {page + 1}) failed: {e}", flush=True)
+                    time.sleep(3 * (i + 1))
+            rows = (r or {}).get("quotes") or []
+            for x in rows:
+                t = str(x.get("symbol") or "").upper()
+                if t and "." not in t and "^" not in t:
+                    out[t] = sec
+            if len(rows) < 250:
+                break
+    print(f"  Yahoo's stock screener: {len(out)} liquid US stocks over $1", flush=True)
+    return out
+
+
 def add_saved_universe(sectors, subs):
-    """Every US stock with its sector without Nasdaq.com: the list saved by an earlier run, else the one the live
-    Stocks page carries (its search data). S&P 500 stocks keep their GICS sector."""
+    """Every liquid US stock with its sector without Nasdaq.com: Yahoo's stock screener, else the list saved by an
+    earlier run, else the one the live Stocks page carries (its search data). S&P 500 stocks keep their GICS sector."""
+    try:
+        got = yahoo_universe()
+        if len(got) >= 1000:
+            for t, sec in got.items():
+                sectors.setdefault(t, sec)
+            return set(got)
+    except Exception as e:
+        print("  Yahoo's stock screener failed:", e, flush=True)
     try:
         with open(CACHE) as f:
             j = json.load(f)
