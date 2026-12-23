@@ -229,7 +229,12 @@ def prepare(today):
     print(f"{ct(now_utc())}: getting the stock lists and last night's daily bars", flush=True)
     if DEMO:
         return demo_prepare(today)
-    tickers, sectors, subs, sp500 = S.get_universe()
+    for i in range(4):                     # Nasdaq.com's all-US list sometimes fails; without it only the S&P 500 is left
+        tickers, sectors, subs, sp500 = S.get_universe()
+        if len(tickers) >= 2000:
+            break
+        print(f"  only {len(tickers)} stocks listed; trying the full list again in a minute", flush=True)
+        time.sleep(60)
     frames = S.download_with_retry(sorted(sp500))
     etfs = list(S.SECTOR_ETF.values())
     return tickers, sectors, subs, sp500, frames, etfs
