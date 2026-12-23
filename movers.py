@@ -235,8 +235,41 @@ def prepare(today):
     return tickers, sectors, subs, sp500, frames, etfs
 
 
+def last_trading_day(today):
+    d = today - dt.timedelta(days=1)
+    while not H.trading_day(d):
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def fill_last_close(frames, today, Q):
+    """Yahoo's daily bars can lack the last session for hours after the close; add it from the quote feed (that day's
+    regular-session close) so the breadth starts from the right close."""
+    ld = last_trading_day(today)
+    day = lambda d: (d.index[-1].tz_convert(NY) if d.index.tz is not None else d.index[-1]).date()
+    miss = [t for t, d in frames.items() if day(d) < ld]
+    if not miss or DEMO:
+        return
+    q, src = Q.get(miss)
+    n = 0
+    for t in miss:
+        v = q.get(t)
+        if not v:
+            continue
+        qd = v["t"].astimezone(NY).date()
+        c = v["p"] if qd == ld else v.get("pc") if qd > ld else None
+        if not c:
+            continue
+        d = frames[t]
+        ix = pd.Timestamp(ld).tz_localize(d.index.tz) if d.index.tz is not None else pd.Timestamp(ld)
+        frames[t] = pd.concat([d, pd.DataFrame(dict(Open=c, High=c, Low=c, Close=float(c), Volume=v.get("v") or 0), index=[ix])])
+        n += 1
+    print(f"  {len(miss)} daily bar sets ended before {ld:%b %d}; added that close for {n} from {src}", flush=True)
+
+
 def run(today, prep=None):
     tickers, sectors, subs, sp500, frames, etfs = prep or prepare(today)
+    fill_last_close(frames, today, Quotes() if not DEMO else None)
     B = Breadth(frames, sectors, sp500, today)
     names = dict(S.NAMES) if hasattr(S, "NAMES") else {}
     print(f"  {len(tickers)} stocks listed, breadth from {sum(len(m) for g, m in B.groups.items() if g != 'S&P 500')} "
@@ -486,7 +519,10 @@ def main():
     if a.check:                            # a dry run of the real data path: lists, daily bars, breadth, one price check
         n = now_utc()
         prep = prepare(n.astimezone(NY).date())
-        B = Breadth(prep[4], prep[1], prep[3], n.astimezone(NY).date() + dt.timedelta(days=1))
+        nxt = next_session(n + dt.timedelta(hours=12))[0]
+        print("  newest daily bars:", collections.Counter(str(d.index[-1])[:10] for d in prep[4].values()).most_common(3))
+        fill_last_close(prep[4], nxt, Quotes())
+        B = Breadth(prep[4], prep[1], prep[3], nxt)
         for g in B.groups:
             L, tu = B.last(g), B.turned_up(g)
             print(f"  {g}: Rising {L['rise']:.1f}% vs avg {L['avg']:.1f}% ({'upswing' if L['on'] else 'falling'})"
