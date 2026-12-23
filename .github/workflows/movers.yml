@@ -2,7 +2,8 @@ name: Opening movers
 
 # Phone alerts in the first 30 minutes of each session, 8:30-9:00 AM Central (movers.py): stocks up 5%+ within any
 # 10 minutes in sectors moving up, big gap ups, and Rising breadth turning up for a sector or the S&P 500 (user's ask,
-# Dec 22 2026). Alerts go to the ntfy app on the phone (topic in movers.py).
+# Dec 22 2026). Alerts go to the ntfy app on the phone; the topic is the repo secret NTFY_TOPIC (kept out of
+# the code and logs so nobody else can read or fake the alerts).
 #
 # Like the Open rundown, this keeps its own clock: a run waits (handing over to a new run every ~5.4 hours) until 9:12 AM
 # New York on the next trading day, gets ready, scans 9:30-10:00, then starts the next run. The Clock workflow also starts
@@ -47,6 +48,7 @@ jobs:
       - name: Wait, get ready and scan
         env:
           MODE: ${{ inputs.mode || 'wait' }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$MODE" in

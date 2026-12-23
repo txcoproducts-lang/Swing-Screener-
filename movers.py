@@ -13,7 +13,8 @@ are checked (user, same day); the breadth alerts cover every sector and the S&P 
 
 Prices: Yahoo's quote feed (the time of each price is in the alert, and how far behind it was), polled every 30 seconds
 (faster than the 2 minutes asked, so a jump is caught sooner); Nasdaq.com's stock list if Yahoo refuses.
-Alerts go to ntfy.sh (the free ntfy app on the phone, subscribed to the topic below).
+Alerts go to ntfy.sh (the free ntfy app on the phone). The topic is a secret (repo secret NTFY_TOPIC), never in the code
+or the logs: anyone who knew it could read the alerts or send fake ones.
 """
 import argparse
 import collections
@@ -36,7 +37,7 @@ NY = zoneinfo.ZoneInfo("America/New_York")
 CT = zoneinfo.ZoneInfo("America/Chicago")
 UTC = dt.timezone.utc
 
-TOPIC = os.environ.get("NTFY_TOPIC") or "swing-movers-57b40337bd4b"   # the phone subscribes to ntfy.sh/<this>
+TOPIC = os.environ.get("NTFY_TOPIC", "").strip()   # the ntfy topic the phone subscribes to: only in the repo secret NTFY_TOPIC
 SITE = "https://txcoproducts-lang.github.io/Swing-Screener-/"
 OPEN, END = dt.time(9, 30), dt.time(10, 0)      # New York: the first 30 minutes
 PREP = dt.time(9, 12)                           # start getting ready (lists, daily bars, breadth) at 9:12 AM New York
@@ -68,6 +69,9 @@ def push(title, body, prio=4, tags=(), click=None):
     print(f"\n=== PUSH [{prio}] {title}\n{body}\n", flush=True)
     if DEMO:
         return True
+    if not TOPIC:
+        print("::error::No NTFY_TOPIC secret set, so no alert can be sent (Settings -> Secrets and variables -> Actions)", flush=True)
+        return False
     import requests
     msg = dict(topic=TOPIC, title=title, message=body, priority=prio, tags=list(tags))
     if click:
