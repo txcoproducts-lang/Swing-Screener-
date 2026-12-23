@@ -117,6 +117,7 @@ def plan(start, until):
                     ev.append((at(h, m), "paper"))
                 ev.append((at(h, m), "crypto-paper"))     # coins trade every day
         if trading_day(d):
+            ev.append((at(9, 5), "movers"))               # opening movers alerts: start one if its own chain broke
             ev.append((at(STOCK_RUN.hour, STOCK_RUN.minute), "stocks"))
             for h, m in ((18, 15), (19, 30), (21, 0), (23, 0)):  # backups: re-run if the page still isn't the day's close
                 ev.append((at(h, m), "stocks-check"))
@@ -135,6 +136,11 @@ def fire(job):
         dispatch("paper.yml", "dry_run=false")
     elif job == "crypto-paper":
         dispatch("crypto-paper.yml", "dry_run=false")
+    elif job == "movers":
+        if busy("movers.yml"):
+            print("movers: the Opening movers run is already going", flush=True)
+        else:
+            dispatch("movers.yml", "mode=now")
     else:
         kind = "stocks" if job.startswith("stocks") else "crypto"
         wf = "nightly.yml" if kind == "stocks" else "crypto-nightly.yml"
