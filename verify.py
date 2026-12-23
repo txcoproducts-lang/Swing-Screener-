@@ -74,14 +74,11 @@ USED = set()                      # which second sources answered for stocks, fo
 
 
 def http_get(url, params=None, headers=None, timeout=12):
-    """GET with a Chrome-like connection (curl_cffi, which yfinance already installs). Since Dec 17 2026 Nasdaq.com
-    lets plain Python requests from GitHub's runners hang until they time out, and answers a browser-like one in 0.2 s."""
-    try:
-        from curl_cffi import requests as cr
-        return cr.get(url, params=params, headers=headers, timeout=timeout, impersonate="chrome")
-    except ImportError:
-        import requests
-        return requests.get(url, params=params, headers=headers, timeout=timeout)
+    """A plain GET with a short timeout. Since Dec 17 2026 Nasdaq.com lets requests from GitHub's runners hang until
+    they time out (it is blocking automated clients there), so callers stop asking it after a few failures."""
+    import requests
+    hd = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", **(headers or {})}
+    return requests.get(url, params=params, headers=hd, timeout=timeout)
 
 
 def _get(url, params=None, nasdaq=False, tries=3):
