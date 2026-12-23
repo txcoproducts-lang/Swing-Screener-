@@ -139,16 +139,21 @@ jobs:
         run: |
           [ -f open-out/open/index.html ] || { echo "No Open page today (no trading yet); nothing to publish."; exit 0; }
           R="$GITHUB_REPOSITORY"
-          run=$(gh run list -R "$R" --workflow nightly.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          # every publish (stocks, crypto, open) saves the whole site, so the newest saved one has the newest of each page
+          # (until Dec 22 2026 this took the newest nightly run, which is often a backup check that saved nothing)
           mkdir -p stock site
-          if [ -n "$run" ] && gh run download "$run" -R "$R" -n github-pages -D stock && [ -f stock/artifact.tar ]; then
+          for run in $(gh api "repos/$R/actions/artifacts?name=github-pages&per_page=30" -q '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | reverse | .[].workflow_run.id'); do
+            rm -rf stock; gh run download "$run" -R "$R" -n github-pages -D stock 2>/dev/null && [ -f stock/artifact.tar ] && { echo "Other pages from run $run"; break; }
+          done
+          if [ -f stock/artifact.tar ]; then
             tar -xf stock/artifact.tar -C site
           else
             echo "::warning::The stock page's files weren't found, so this run doesn't publish (that would take the stock page down)."
             exit 0
           fi
-          crun=$(gh run list -R "$R" --workflow crypto-nightly.yml --status success --limit 1 --json databaseId -q '.[0].databaseId' || true)
-          [ -n "$crun" ] && rm -rf crypto-new && gh run download "$crun" -R "$R" -n crypto-site -D crypto-new && rm -rf site/crypto && mv crypto-new site/crypto || echo "Keeping the crypto page from the nightly run."
+          for crun in $(gh run list -R "$R" --workflow crypto-nightly.yml --status success --limit 15 --json databaseId -q '.[].databaseId' || true); do
+            rm -rf crypto-new; gh run download "$crun" -R "$R" -n crypto-site -D crypto-new 2>/dev/null && { rm -rf site/crypto; mv crypto-new site/crypto; echo "Crypto page from run $crun"; break; }
+          done
           rm -rf site/open && cp -r open-out/open site/open
           echo "ok=1" >> "$GITHUB_OUTPUT"
 

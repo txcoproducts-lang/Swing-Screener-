@@ -42,6 +42,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.go == '1'
     runs-on: ubuntu-latest
+    timeout-minutes: 60     # normal runs take 3-20 minutes; a hung run (Dec 17-22: 6 hours each) must not block the Clock's re-runs
     environment:
       name: github-pages
       url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url || steps.deploy.outputs.page_url }}

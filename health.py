@@ -80,6 +80,19 @@ def need(kind, now=None):
     return "run"
 
 
+def open_day():
+    """The trading day the live Open page is for, or None if it can't be read (a page with the red "Not updated" banner
+    still carries its old day)."""
+    for _ in range(3):
+        try:
+            html = urllib.request.urlopen(f"{SITE}open/?v={int(time.time())}", timeout=30).read().decode("utf-8", "replace")
+            m = re.search(r'name="open-day" content="(\d{4}-\d\d-\d\d)"', html)
+            return dt.date.fromisoformat(m.group(1)) if m else None
+        except Exception:
+            time.sleep(10)
+    return None
+
+
 # ------------------------------------------------------------------ the Clock workflow
 def gh(*args):
     return subprocess.run(["gh", *args], capture_output=True, text=True)
@@ -91,6 +104,14 @@ def busy(wf):
         return any(s in ("queued", "in_progress", "waiting", "pending", "requested") for s in json.loads(r.stdout or "[]"))
     except ValueError:
         return False
+
+
+def open_building():
+    """Is an Open rundown run building the page right now (and not just waiting for the next open)?"""
+    ids = gh("run", "list", "--workflow", "open.yml", "--limit", "10", "--json", "databaseId,status",
+             "-q", '.[] | select(.status != "completed") | .databaseId').stdout.split()
+    return any(gh("run", "view", i, "--json", "jobs", "-q", '[.jobs[] | select(.name == "build" and .status == "in_progress")] | length')
+               .stdout.strip() not in ("", "0") for i in ids)
 
 
 def dispatch(wf, *fields):
@@ -117,6 +138,10 @@ def plan(start, until):
                     ev.append((at(h, m), "paper"))
                 ev.append((at(h, m), "crypto-paper"))     # coins trade every day
         if trading_day(d):
+            ev.append((at(9, 5), "movers"))               # opening movers alerts: start one if its own chain broke
+            ev.append((at(9, 20), "open"))                # the Open page: restart its wait for 9:35 if its own chain broke
+            for h, m in ((9, 55), (10, 20), (11, 0), (12, 0)):   # and build it if the live page still isn't the day's
+                ev.append((at(h, m), "open-check"))
             ev.append((at(STOCK_RUN.hour, STOCK_RUN.minute), "stocks"))
             for h, m in ((18, 15), (19, 30), (21, 0), (23, 0)):  # backups: re-run if the page still isn't the day's close
                 ev.append((at(h, m), "stocks-check"))
@@ -135,6 +160,24 @@ def fire(job):
         dispatch("paper.yml", "dry_run=false")
     elif job == "crypto-paper":
         dispatch("crypto-paper.yml", "dry_run=false")
+    elif job == "movers":
+        if busy("movers.yml"):
+            print("movers: the Opening movers run is already going", flush=True)
+        else:
+            dispatch("movers.yml", "mode=now")
+    elif job == "open":
+        if busy("open.yml"):
+            print("open: the Open rundown is already waiting", flush=True)
+        else:
+            dispatch("open.yml", "wait=true")
+    elif job == "open-check":
+        day, today = open_day(), dt.datetime.now(NY).date()
+        if day == today:
+            print(f"open-check: the live Open page is already for {today}", flush=True)
+        elif open_building():
+            print(f"open-check: the live Open page is for {day}, a build is going", flush=True)
+        else:
+            dispatch("open.yml", "wait=false")
     else:
         kind = "stocks" if job.startswith("stocks") else "crypto"
         wf = "nightly.yml" if kind == "stocks" else "crypto-nightly.yml"
