@@ -1,21 +1,24 @@
 name: Opening movers
 
-# Phone alerts in the first 30 minutes of each session, 8:30-9:00 AM Central (movers.py): stocks up 5%+ within any
-# 10 minutes in sectors moving up, big gap ups, and Rising breadth turning up for a sector or the S&P 500 (user's ask,
-# Dec 22 2026). Alerts go to the ntfy app on the phone; the topic is the repo secret NTFY_TOPIC (kept out of
-# the code and logs so nobody else can read or fake the alerts).
+# Phone alerts in the first 30 minutes of each session, 8:30-9:00 AM Central (movers.py). Four watchers run side by side,
+# each its own job with its own alerts, so one failing can't stop the others (user, Dec 23 2026): S&P 500, Nasdaq, Dow,
+# and every other liquid US stock. Each alerts on stocks up 5%+ within any 10 minutes, big gap ups and strong pushes in
+# sectors moving up, plus its own index's breadth turning up. Alerts go to the ntfy app on the phone; the topic is the
+# repo secret NTFY_TOPIC (kept out of the code and logs so nobody else can read or fake the alerts).
 #
-# Like the Open rundown, this keeps its own clock: a run waits (handing over to a new run every ~5.4 hours) until 9:12 AM
-# New York on the next trading day, gets ready, scans 9:30-10:00, then starts the next run. The Clock workflow also starts
-# it at 9:05 AM New York if no run is going, and the schedule below restarts the chain if it ever breaks.
+# Like the Open rundown, this keeps its own clock: the wait job waits (handing over to a new run every ~5.4 hours) until
+# 9:12 AM New York on the next trading day, then the four watchers get ready and scan 9:30-10:00, then the next run
+# starts. The Clock workflow also starts it at 9:05 AM New York if no run is going, and the schedule below restarts the
+# chain if it ever breaks.
 # Modes by hand (Actions tab -> Opening movers -> Run workflow): test-push sends one test alert; demo runs the scan on
-# made-up prices (prints only); check gets everything ready and checks prices once (no alerts); now gets ready right away if the session starts within 3 hours.
+# made-up prices (prints only); check gets everything ready and checks prices once (no alerts); replay runs every watcher
+# on a past morning's 1-minute bars (no alerts); now starts the watchers right away if the session starts within 3 hours.
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "wait (the chain), now, test-push, demo or check"
+        description: "wait (the chain), now, test-push, demo, check or replay"
         type: choice
         options: [wait, now, test-push, demo, check, replay]
         default: test-push
@@ -34,48 +37,94 @@ permissions:
   actions: write               # to start the next run
 
 concurrency:
-  group: opening-movers-${{ (inputs.mode == 'test-push' || inputs.mode == 'demo' || inputs.mode == 'check' || inputs.mode == 'replay') && inputs.mode || 'scan' }}
+  group: opening-movers-${{ contains(fromJSON('["test-push","demo","check","replay"]'), inputs.mode) && inputs.mode || 'scan' }}
   cancel-in-progress: false
 
 jobs:
-  scan:
+  tool:
+    if: contains(fromJSON('["test-push","demo","check","replay"]'), inputs.mode)
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
       - run: pip install -r requirements.txt
-
-      - name: Last stock list (for mornings when Nasdaq.com doesn't answer)
-        uses: actions/cache@v4
-        with:
-          path: .movers-cache
-          key: movers-universe-${{ github.run_id }}
-          restore-keys: movers-universe-
-
-      - name: Wait, get ready and scan
+      - name: Run ${{ inputs.mode }}
         env:
-          MODE: ${{ inputs.mode || 'wait' }}
+          MODE: ${{ inputs.mode }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DAY: ${{ inputs.day }}
           WATCH: ${{ inputs.watch }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           case "$MODE" in
-            test-push) python movers.py --test-push; exit $? ;;
-            demo)      python movers.py --demo; exit $? ;;
-            check)     python movers.py --check; exit $? ;;
-            replay)    python movers.py --replay "$DAY" --watch "$WATCH"; exit $? ;;
-            now)       args="--now" ;;
-            *)         args="" ;;
+            test-push) python movers.py --test-push ;;
+            demo)      python movers.py --demo ;;
+            check)     python movers.py --check ;;
+            replay)    python movers.py --replay "$DAY" --watch "$WATCH" ;;
           esac
-          set +e; python movers.py $args; rc=$?; set -e
-          # start the next run (it waits for the next session), unless one is already lined up
+
+  wait:
+    if: ${{ !contains(fromJSON('["test-push","demo","check","replay"]'), inputs.mode) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    outputs:
+      go: ${{ steps.clock.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Wait for 9:12 AM New York on the next trading day
+        id: clock
+        env:
+          MODE: ${{ inputs.mode || 'wait' }}
+        run: |
+          args=""; [ "$MODE" = "now" ] && args="--now"
+          set +e; python movers.py --wait-only $args; rc=$?; set -e
+          if [ $rc -eq 0 ]; then echo "go=1" >> "$GITHUB_OUTPUT"; elif [ $rc -eq 3 ]; then echo "go=0" >> "$GITHUB_OUTPUT"; else exit $rc; fi
+
+  watch:
+    needs: wait
+    if: needs.wait.outputs.go == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false         # one watcher failing doesn't stop the others
+      matrix:
+        watcher: [spx, ndx, dow, rest]
+    name: watcher ${{ matrix.watcher }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Last stock list (for mornings when Yahoo's screener doesn't answer)
+        uses: actions/cache@v4
+        with:
+          path: .movers-cache
+          key: movers-universe-${{ matrix.watcher }}-${{ github.run_id }}
+          restore-keys: movers-universe-
+      - name: Get ready and scan 9:30-10:00 AM New York
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python movers.py --now --watcher ${{ matrix.watcher }}
+
+  next:
+    needs: [wait, watch]
+    if: ${{ always() && !cancelled() && !contains(fromJSON('["test-push","demo","check","replay"]'), inputs.mode) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the next run (it waits for the next session), unless one is already lined up
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           n=0
           for s in queued pending waiting requested; do
             c=$(gh run list -R "$GITHUB_REPOSITORY" --workflow movers.yml --status "$s" --json databaseId -q 'length' 2>/dev/null || echo 0)
@@ -86,5 +135,3 @@ jobs:
           else
             echo "A run is already lined up; not starting another."
           fi
-          [ $rc -eq 3 ] && exit 0
-          exit $rc
