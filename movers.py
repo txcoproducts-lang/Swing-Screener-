@@ -589,6 +589,86 @@ def demo():
     time.sleep = real_sleep
 
 
+# ------------------------------------------------------------------ replay a past morning on real minute bars
+class ReplayQuotes:
+    """Quotes as the scan would have seen them, from Yahoo's 1-minute bars: at time T, each stock's last finished bar."""
+
+    def __init__(self, bars, info, clock):
+        self.bars, self.info, self.clock = bars, info, clock
+
+    def get(self, syms):
+        t = self.clock()
+        out = {}
+        for s in syms:
+            b, inf = self.bars.get(s), self.info.get(s, {})
+            if b is None or not len(b):
+                continue
+            done = b[b.index + pd.Timedelta(minutes=1) <= t]
+            if not len(done):
+                continue
+            out[s] = dict(p=float(done.Close.iloc[-1]), t=(done.index[-1] + pd.Timedelta(minutes=1)).to_pydatetime(),
+                          o=float(b.Open.iloc[0]), pc=inf.get("pc"), v=float(done.Volume.sum()), av=inf.get("av"))
+        return out, "Yahoo"
+
+
+def replay(day, watch=()):
+    """Run the real scan on a past morning (prints the alerts, sends nothing), plus a report on chosen tickers."""
+    global DEMO, now_utc, Quotes
+    tickers, sectors, subs, sp500, frames, etfs = prepare(day)
+    fill_last_close(frames, day, Quotes())
+    pool = sorted(set(t for t in tickers if sectors.get(t) in S.SECTOR_ETF) | set(sp500) | set(etfs) | set(watch))
+    print(f"replay {day}: {len(pool)} tickers; getting their quotes and 1-minute bars", flush=True)
+    q, _ = Quotes().get(pool)
+    start, end = session_bounds(day)
+    info = {t: dict(pc=v.get("pc"), av=v.get("av")) for t, v in q.items()}
+    bars = {}
+    for t, b in S.yf_batch(pool, period="5d", interval="1m", prepost=False).items():
+        b = b.tz_convert(UTC) if b.index.tz is not None else b.tz_localize(UTC)
+        b = b[(b.index >= start) & (b.index < end + dt.timedelta(minutes=5))]
+        if len(b):
+            bars[t] = b
+    print(f"  1-minute bars for {len(bars)} of {len(pool)}", flush=True)
+    for w in watch:
+        print(f"\n----- {w}")
+        print("  in the stock list:", w in tickers, "| sector:", sectors.get(w), "| S&P 500:", w in sp500)
+        print("  quote:", q.get(w))
+        try:
+            import yfinance as yf
+            inf = yf.Ticker(w).info
+            print("  Yahoo info:", {k: inf.get(k) for k in ("longName", "exchange", "quoteType", "sector", "industry",
+                  "averageVolume", "averageDailyVolume3Month", "regularMarketPreviousClose", "regularMarketOpen",
+                  "firstTradeDateMilliseconds", "firstTradeDateEpochUtc")})
+        except Exception as e:
+            print("  Yahoo info failed:", e)
+        try:
+            import yfinance as yf
+            h = yf.download(w, period="5d", interval="1m", prepost=True, progress=False, auto_adjust=True)
+            if hasattr(h.columns, "levels"):
+                h.columns = h.columns.get_level_values(0)
+            h = h.tz_convert(CT) if h.index.tz is not None else h
+            print(f"  1-minute bars incl. pre-market, {len(h)} rows, first {h.index[:1].tolist()}")
+            d = h[h.index.date == day]
+            if len(d):
+                print(d[["Open", "High", "Low", "Close", "Volume"]].iloc[::5].to_string(max_rows=200))
+                c = d.Close
+                lo10 = c.rolling(10, min_periods=1).min()
+                j = (c / lo10 - 1) * 100
+                print("  biggest 10-minute rise:", f"{j.max():.1f}% ending {j.idxmax()}")
+        except Exception as e:
+            print("  bars failed:", e)
+    DEMO = True
+    real0, fake0, speed = time.time(), start - dt.timedelta(seconds=45), 120.0
+    clock = lambda: fake0 + dt.timedelta(seconds=(time.time() - real0) * speed)
+    now_utc = clock
+    real_sleep = time.sleep
+    time.sleep = lambda s: real_sleep(max(0.0, s) / speed)
+    rq = ReplayQuotes(bars, info, clock)
+    Quotes = lambda: rq
+    print("\n===== replaying the scan =====", flush=True)
+    run(day, (tickers, sectors, subs, sp500, frames, etfs))
+    time.sleep = real_sleep
+
+
 # ------------------------------------------------------------------ when to run
 def next_session(now):
     """(day, seconds until PREP) for the session this run should cover: today's if its first 30 minutes aren't over."""
@@ -607,11 +687,15 @@ def main():
     ap.add_argument("--test-push", action="store_true")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--replay", help="YYYY-MM-DD: replay that morning on 1-minute bars (within the last 5 days)")
+    ap.add_argument("--watch", default="", help="with --replay: tickers to report on, comma-separated")
     ap.add_argument("--max-wait", type=float, default=19500, help="longest wait in seconds before exiting with code 3 "
                     "so the workflow starts the next run (a GitHub job lasts 6 hours at most)")
     a = ap.parse_args()
     if a.demo:
         return demo()
+    if a.replay:
+        return replay(dt.date.fromisoformat(a.replay), [w.strip().upper() for w in a.watch.split(",") if w.strip()])
     if a.check:                            # a dry run of the real data path: lists, daily bars, breadth, one price check
         n = now_utc()
         prep = prepare(n.astimezone(NY).date())

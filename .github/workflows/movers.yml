@@ -17,8 +17,14 @@ on:
       mode:
         description: "wait (the chain), now, test-push, demo or check"
         type: choice
-        options: [wait, now, test-push, demo, check]
+        options: [wait, now, test-push, demo, check, replay]
         default: test-push
+      day:
+        description: "replay only: the morning to replay (YYYY-MM-DD, last 5 days)"
+        default: ""
+      watch:
+        description: "replay only: tickers to report on, comma-separated"
+        default: ""
   schedule:
     - cron: "40 11 * * 1-5"    # backup starters only (GitHub fires these late on this repo)
     - cron: "10 13 * * 1-5"
@@ -28,7 +34,7 @@ permissions:
   actions: write               # to start the next run
 
 concurrency:
-  group: opening-movers-${{ (inputs.mode == 'test-push' || inputs.mode == 'demo' || inputs.mode == 'check') && inputs.mode || 'scan' }}
+  group: opening-movers-${{ (inputs.mode == 'test-push' || inputs.mode == 'demo' || inputs.mode == 'check' || inputs.mode == 'replay') && inputs.mode || 'scan' }}
   cancel-in-progress: false
 
 jobs:
@@ -56,12 +62,15 @@ jobs:
         env:
           MODE: ${{ inputs.mode || 'wait' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DAY: ${{ inputs.day }}
+          WATCH: ${{ inputs.watch }}
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$MODE" in
             test-push) python movers.py --test-push; exit $? ;;
             demo)      python movers.py --demo; exit $? ;;
             check)     python movers.py --check; exit $? ;;
+            replay)    python movers.py --replay "$DAY" --watch "$WATCH"; exit $? ;;
             now)       args="--now" ;;
             *)         args="" ;;
           esac
