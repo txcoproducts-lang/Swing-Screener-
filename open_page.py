@@ -762,6 +762,8 @@ def check_data(frames, etfs, today, nowny):
             frames[t] = frames[t].iloc[:-1]
     ct = nowny.tz_convert("America/Chicago")
     lo = bad + none
+    pday = etfs["SPY"].index[-2].date() if etfs.get("SPY") is not None and len(etfs["SPY"]) > 1 else None
+    nfill = sum(S.FILLED_CLOSE.get(t) == pday for t in [*tick, *liq]) if pday else 0
     if not nq_ok and len(none) > 0.5 * max(len(pool), 1):      # neither source answers: never publish an empty page
         probs.append(f"stocks: Nasdaq.com didn't answer and Yahoo's 1-minute prices are missing for {len(none)} of {len(pool)}")
     summary = (f"Data checked {ct:%a %b} {ct.day} {ct:%-I:%M %p} CT: SPY and the 11 sector ETFs' open, last close and latest price "
@@ -770,6 +772,7 @@ def check_data(frames, etfs, today, nowny):
                f"; their latest prices match Nasdaq.com except {', '.join(nq_none)} (Nasdaq.com didn't answer)")
                + f"; {len(ok):,} of {len(pool):,} liquid stocks that have traded match "
                + ("Nasdaq.com's latest price (within 1%)" if nq_ok else "Yahoo's separate 1-minute prices")
+               + (f"; Yahoo's daily {pday:%a %b} {pday.day} closes were missing for {nfill:,} tickers, so those come from its 5-minute prices" if nfill else "")
                + (f"; left out because they couldn't be confirmed ({len(lo)}): {', '.join(lo[:40])}{' and more' if len(lo) > 40 else ''}" if lo else ""))
     return probs, summary
 
