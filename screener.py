@@ -205,6 +205,34 @@ FILLED_CLOSE = {}    # {ticker: day} whose daily bar was built from Yahoo's 5-mi
 EARLY_CLOSE = {"2026-12-24", "2027-11-26"}   # 1 PM New York closes: 42 five-minute bars, not 78
 
 
+def recent_trading_days(n=3):
+    """The last n trading days that have closed (New York), oldest first, as midnight timestamps."""
+    import health
+    t = pd.Timestamp.now(tz="America/New_York")
+    d = t.date() if t.hour * 60 + t.minute >= 16 * 60 + 15 else t.date() - dt.timedelta(days=1)
+    out = []
+    while len(out) < n:
+        if health.trading_day(d):
+            out.append(pd.Timestamp(d))
+        d -= dt.timedelta(days=1)
+    return out[::-1]
+
+
+def add_missing_days(full):
+    """Yahoo can also leave a whole day out of its daily rows (Dec 23 2026, 10 AM New York: no Dec 22 row for any
+    ticker, though its 5-minute prices had the day). Put an empty row there for fill_missing_close to build."""
+    days, out = recent_trading_days(), {}
+    for t, d in full.items():
+        if d.index.tz is not None or len(d) < 2 or d.index[-1] < days[0] - pd.Timedelta(days=7):
+            continue
+        have = set(d.index.normalize())
+        gone = [x for x in days if x not in have and x > d.index[0]]
+        if gone:
+            out[t] = pd.concat([d, pd.DataFrame(np.nan, index=gone, columns=d.columns)]).sort_index()
+            out[t].index.name = d.index.name
+    return out
+
+
 def fill_missing_close(full, kw=None):
     """Yahoo sometimes drops the open/high/low/close of the newest daily row for hours while keeping its volume
     (Dec 22 2026 after 9 PM New York: SPY, AAPL, F all blank). Build that row from Yahoo's 5-minute regular-session
@@ -214,8 +242,10 @@ def fill_missing_close(full, kw=None):
     the last 4 rows are looked at, not only the newest."""
     import yfinance as yf
     want, blank = {}, {}
+    full = {**full, **add_missing_days(full)}
     for t, d in full.items():
-        rows = [i for i in range(max(0, len(d) - 4), len(d)) if pd.isna(d["Close"].iloc[i]) and float(d["Volume"].iloc[i] or 0) > 0]
+        rows = [i for i in range(max(0, len(d) - 4), len(d)) if pd.isna(d["Close"].iloc[i])
+                and (pd.isna(d["Volume"].iloc[i]) or d["Volume"].iloc[i] > 0)]
         if rows:
             want[t], blank[t] = d, rows
     if not want:
@@ -249,6 +279,8 @@ def fill_missing_close(full, kw=None):
                 d.iloc[i, d.columns.get_loc("High")] = b["High"].max()
                 d.iloc[i, d.columns.get_loc("Low")] = b["Low"].min()
                 d.iloc[i, d.columns.get_loc("Close")] = b["Close"].iloc[-1]
+                if pd.isna(d["Volume"].iloc[i]):          # the whole row was missing: the 5-minute volume (no closing auction)
+                    d.iloc[i, d.columns.get_loc("Volume")] = b["Volume"].sum()
                 out[t] = d
                 FILLED_CLOSE[t] = day.date()
                 days[str(day.date())] = days.get(str(day.date()), 0) + 1
