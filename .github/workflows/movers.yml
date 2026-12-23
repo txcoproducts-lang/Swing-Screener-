@@ -8,15 +8,15 @@ name: Opening movers
 # New York on the next trading day, gets ready, scans 9:30-10:00, then starts the next run. The Clock workflow also starts
 # it at 9:05 AM New York if no run is going, and the schedule below restarts the chain if it ever breaks.
 # Modes by hand (Actions tab -> Opening movers -> Run workflow): test-push sends one test alert; demo runs the scan on
-# made-up prices (prints only); now gets ready right away if the session starts within 3 hours.
+# made-up prices (prints only); check gets everything ready and checks prices once (no alerts); now gets ready right away if the session starts within 3 hours.
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "wait (the chain), now, test-push or demo"
+        description: "wait (the chain), now, test-push, demo or check"
         type: choice
-        options: [wait, now, test-push, demo]
+        options: [wait, now, test-push, demo, check]
         default: test-push
   schedule:
     - cron: "40 11 * * 1-5"    # backup starters only (GitHub fires these late on this repo)
@@ -27,7 +27,7 @@ permissions:
   actions: write               # to start the next run
 
 concurrency:
-  group: opening-movers-${{ (inputs.mode == 'test-push' || inputs.mode == 'demo') && inputs.mode || 'scan' }}
+  group: opening-movers-${{ (inputs.mode == 'test-push' || inputs.mode == 'demo' || inputs.mode == 'check') && inputs.mode || 'scan' }}
   cancel-in-progress: false
 
 jobs:
@@ -52,6 +52,7 @@ jobs:
           case "$MODE" in
             test-push) python movers.py --test-push; exit $? ;;
             demo)      python movers.py --demo; exit $? ;;
+            check)     python movers.py --check; exit $? ;;
             now)       args="--now" ;;
             *)         args="" ;;
           esac

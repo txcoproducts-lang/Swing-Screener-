@@ -8,6 +8,7 @@ are checked (user, same day); the breadth alerts cover every sector and the S&P 
     python movers.py              wait for the next session's 9:12 AM New York (if needed), then prepare and scan
     python movers.py --now        prepare right away if the session starts within 3 hours (else wait as usual)
     python movers.py --test-push  send one test notification
+    python movers.py --check      get everything ready and check prices once, without alerts
     python movers.py --demo       run the whole scan on made-up prices in about a minute, printing the alerts
 
 Prices: Yahoo's quote feed (the time of each price is in the alert, and how far behind it was), polled every 30 seconds
@@ -476,11 +477,31 @@ def main():
     ap.add_argument("--now", action="store_true")
     ap.add_argument("--test-push", action="store_true")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--check", action="store_true")
     ap.add_argument("--max-wait", type=float, default=19500, help="longest wait in seconds before exiting with code 3 "
                     "so the workflow starts the next run (a GitHub job lasts 6 hours at most)")
     a = ap.parse_args()
     if a.demo:
         return demo()
+    if a.check:                            # a dry run of the real data path: lists, daily bars, breadth, one price check
+        n = now_utc()
+        prep = prepare(n.astimezone(NY).date())
+        B = Breadth(prep[4], prep[1], prep[3], n.astimezone(NY).date() + dt.timedelta(days=1))
+        for g in B.groups:
+            L, tu = B.last(g), B.turned_up(g)
+            print(f"  {g}: Rising {L['rise']:.1f}% vs avg {L['avg']:.1f}% ({'upswing' if L['on'] else 'falling'})"
+                  + (f", upswing since {tu[0]:%b %d} ({tu[1]} days, from {tu[2]:.0f}%)" if tu else ""))
+        syms = sorted(set(prep[0]))
+        t0 = now_utc()
+        q, src = Quotes().get(syms)
+        lag = [(t0 - v["t"]).total_seconds() for v in q.values()]
+        print(f"{len(q)} of {len(syms)} prices from {src} in {(now_utc() - t0).total_seconds():.0f}s; "
+              f"liquid: {sum(1 for v in q.values() if (v['av'] or 0) >= MIN_AVG_VOL and v['p'] >= 1)}; "
+              f"newest price {min(lag):.0f}s old, median {statistics.median(lag) if lag else float('nan'):.0f}s")
+        for t in ("SPY", "AAPL", "NVDA"):
+            if t in q:
+                print(" ", t, q[t])
+        return
     if a.test_push:
         n = now_utc()
         ok = push("Screener alerts are working", f"Test from the opening movers scanner, sent {ct(n, True)}. "
