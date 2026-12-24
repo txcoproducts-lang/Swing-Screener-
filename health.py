@@ -130,7 +130,8 @@ def plan(start, until):
     """Every (time, job) due in [start, until)."""
     ev = []
     d = start.astimezone(NY).date() - dt.timedelta(days=1)
-    while dt.datetime.combine(d, dt.time(0), NY) < until:
+    # one extra day: UTC-timed jobs (crypto 01:30 UTC) fall on the next date's list but the evening before in New York
+    while dt.datetime.combine(d, dt.time(0), NY) - dt.timedelta(days=1) < until:
         at = lambda h, m, z=NY: dt.datetime.combine(d, dt.time(h, m), z)
         for h in range(10, 18):                       # paper accounts: 10:05 AM - 5:35 PM New York, every 30 minutes
             for m in (5, 35):
