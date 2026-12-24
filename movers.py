@@ -576,7 +576,7 @@ def run(today, prep=None, watcher="all"):
                     if not ok_stock(t, v, vol=False) or sectors.get(t) not in up_secs:
                         continue
                     g = (v["o"] / v["pc"] - 1) * 100
-                    if g >= GAP_BIG:
+                    if g >= GAP_BIG and v["p"] >= v["pc"] * (1 + GAP_BIG / 200):   # the price still holds half the gap
                         rows.append((g, t, (v["p"] / v["pc"] - 1) * 100, (v["p"] / v["o"] - 1) * 100))
                 rows.sort(reverse=True)
                 if rows:
@@ -594,9 +594,9 @@ def run(today, prep=None, watcher="all"):
         for t, v in q.items():
             if t in etfs:
                 continue
+            # sampled prices only, not the opening print: on Dec 24 Yahoo's open for BE, COHR and DELL was ~6% off
+            # and made false 1-minute jumps
             h = hist[t]
-            if not h and v.get("o") and v["t"] >= start:
-                h.append((start, float(v["o"])))            # the opening price counts as the 9:30 point
             if not h or v["t"] > h[-1][0]:
                 h.append((v["t"], v["p"]))
             while h and h[0][0] < v["t"] - dt.timedelta(minutes=WINDOW):
