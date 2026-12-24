@@ -241,7 +241,7 @@ def yahoo5_closes(S, tickers, day):
     for t, b in h.items():
         b = b.tz_convert(NY) if b.index.tz is not None else b.tz_localize(NY)
         b = b[(b.index.date == day) & (b.index.hour * 60 + b.index.minute >= 570) & (b.index.hour < 16)]
-        if len(b) >= 70:
+        if len(b) >= (38 if str(day) in getattr(S, "EARLY_CLOSE", ()) else 70):   # 1 PM closes have 42 bars, not 78
             out[t] = float(b["Close"].iloc[-1])
     return out
 
