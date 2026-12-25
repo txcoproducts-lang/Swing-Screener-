@@ -26,7 +26,7 @@ for (const path of pages) {
       const id = "sw" + gs.length; par.dataset.swid = id;
       const tab = par.closest("section.tab");
       gs.push({ id, kind: "buttons", n: bs.length, labels: bs.map(x => x.innerText.trim().slice(0, 24)), tab: tab ? tab.id : "",
-                label: par.getAttribute("aria-label") || (par.previousElementSibling ? par.previousElementSibling.innerText.trim().slice(0, 40) : "") });
+                label: par.getAttribute("aria-label") || ((par.closest("section, div") || par).querySelector("h2, h3")?.innerText.trim().slice(0, 40) || "") });
     }
     for (const s of document.querySelectorAll("select")) {
       if (s.options.length < 2) continue;
@@ -49,8 +49,20 @@ for (const path of pages) {
   }, id);
   for (const g of groups) {
     try {
-      await p.evaluate(id => { const e = document.querySelector(`[data-swid="${id}"]`); if (e && window.showTabFor) window.showTabFor(e); }, g.id);
-      await p.waitForTimeout(300);
+      // bring up the tab the switch is in (Stocks/Crypto: showTabFor; OVTLYR/Open: their nav link for section p-<tab>)
+      const shown = await p.evaluate(id => {
+        const e = document.querySelector(`[data-swid="${id}"]`);
+        if (!e) return false;
+        const sec = e.closest("section.tab");
+        if (sec && sec.hidden) {
+          if (window.showTabFor) window.showTabFor(e);
+          if (sec.hidden) { const k = sec.id.replace(/^(p|tab)-/, ""); const a = document.querySelector(`nav.tabs a[data-t="${k}"], nav.tabs a[data-tab="${k}"]`); if (a) a.click(); }
+        }
+        return true;
+      }, g.id);
+      await p.waitForTimeout(400);
+      const vis = shown && await p.evaluate(id => { const e = document.querySelector(`[data-swid="${id}"]`); return !!(e && e.offsetParent !== null && e.getClientRects().length); }, g.id);
+      if (!vis) { log(`skipped    ${path || "/"} ${g.tab || "(no tab)"} "${g.label}" [${g.labels.join(" | ")}]: not on screen (inside a closed pop-up or hidden tab)`); continue; }
       const seen = new Map();
       for (let i = 0; i < g.n; i++) {
         if (g.kind === "buttons") await p.evaluate(([id, i]) => [...document.querySelector(`[data-swid="${id}"]`).children].filter(c => c.tagName === "BUTTON")[i].click(), [g.id, i]);
