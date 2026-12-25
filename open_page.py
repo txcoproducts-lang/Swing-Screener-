@@ -517,7 +517,7 @@ def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False,
 <title>Market open</title><style>{OP.CSS}
 {K.CSS}{CSS}</style></head><body><header><div class="hd"><span class="logo"><i></i>Market open</span>
 <nav class="sw" aria-label="Market"><a href="../">Stocks</a><a href="../crypto/">Crypto</a><a href="../ovtlyr/">OVTLYR</a><a class="on" href="./" aria-current="page">Open</a></nav>
-<span class="asof">{esc(when)}</span>{f'<span class="asof chk">✓ {esc(check)}</span>' if check else ""}</div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{OP.JS.replace("'today'", "'summary'")}{JS}{STALE_JS}</script></body></html>"""
+<span class="asof">{esc(when)}</span>{f'<span class="asof chk">✓ {esc(check)}</span>' if check else ""}</div><nav class="tabs">{nav}</nav></header><main>{body}</main><script>{OP.JS.replace("'today'", "'summary'")}{JS}{STALE_JS.replace("__HOLIDAYS__", _holidays_js())}</script></body></html>"""
     d = Path(out_dir) / "open"
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(doc, encoding="utf-8")
@@ -534,11 +534,23 @@ var p={};f.formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});var
 if(m.content>=day||p.weekday==='Sat'||p.weekday==='Sun'||mins<585)return;
 var fmt=function(s){var d=new Date(s+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})};
 var b=document.createElement('div');b.id='stale';b.className='stale';
+if(__HOLIDAYS__.indexOf(day)>=0){b.className='stale shut';b.innerHTML='<b>Market closed '+fmt(day)+' (NYSE holiday).</b> This is the '+fmt(m.content)+' open page, the newest one. The next page is built at the next trading day\'s open.';
+var h0=document.querySelector('header');h0.parentNode.insertBefore(b,h0.nextSibling);return;}
 b.innerHTML='<b>&#9888; Not updated for '+fmt(day)+'.</b> This is the '+fmt(m.content)+' open page. The '+fmt(day)+' page has not been built yet (it is retried automatically), unless the market is closed '+fmt(day)+'. Do not trade off these numbers.';
 var h=document.querySelector('header');h.parentNode.insertBefore(b,h.nextSibling);})();
 """
 
-CSS = """.stale{background:#fdecea;border:2px solid #c62828;color:#8e1b1b;border-radius:10px;margin:10px auto;max-width:1200px;padding:10px 14px;font-size:14px}
+def _holidays_js():
+    """NYSE holidays from health.py, so the open page's 'Not updated' banner stays calm on a day the market is shut."""
+    try:
+        import json, health
+        return json.dumps(sorted(d.isoformat() for d in health.HOLIDAYS))
+    except Exception:
+        return "[]"
+
+
+CSS = """.stale.shut{background:#f1f3f5;border-color:#adb5bd;color:#343a40}
+.stale{background:#fdecea;border:2px solid #c62828;color:#8e1b1b;border-radius:10px;margin:10px auto;max-width:1200px;padding:10px 14px;font-size:14px}
 .ixr{cursor:pointer}.ixr:hover td{background:rgba(0,0,0,.03)}.ixa{color:var(--mut);display:inline-block;transition:transform .15s}.ixr.open .ixa{transform:rotate(90deg)}
 .ixd>td{background:#f7f8fa;padding:6px 8px 10px!important;white-space:normal!important}.ixt{width:100%;font-size:12.5px}.ixt th,.ixt td{background:transparent}
 .asof.chk{display:block;color:var(--up)}.g2>*,.steps>*{min-width:0}.card.newc{border:2px solid var(--up);background:#f7fdfa}
