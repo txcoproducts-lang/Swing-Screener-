@@ -47,6 +47,7 @@ def group_series(rise, upm, R, cols):
     g = g[g.n > 0]
     b1 = g.b.round(1)
     g["e20"], g["e50"] = g.b.ewm(span=20, adjust=False).mean(), g.b.ewm(span=50, adjust=False).mean()
+    g["e5"], g["e10"] = g.b.ewm(span=5, adjust=False).mean(), g.b.ewm(span=10, adjust=False).mean()   # the chart's 5/10 EMA switch (lines only)
     a10 = g.b.ewm(span=10, adjust=False).mean().round(1)
     g["on"] = pd.Series(np.where(b1 > a10, 1.0, np.where(b1 < a10, 0.0, np.nan)), index=g.index).ffill().fillna(0.0)   # rising = above its 10-day average (as the rest of the page)
     g["oc"] = _sgn(b1.diff()) + _sgn(g.u.diff())
@@ -115,7 +116,7 @@ def build(S, frames, sectors, sp500, ndx, etf_frames, market="stock"):
     rows = []
     for g in groups:
         s = ser[g["n"]].reindex(idx)
-        chart["g"].append(dict(n=g["n"], s=g["s"], b=r1(s.b), e20=r1(s.e20), e50=r1(s.e50),
+        chart["g"].append(dict(n=g["n"], s=g["s"], b=r1(s.b), e20=r1(s.e20), e50=r1(s.e50), e5=r1(s.e5), e10=r1(s.e10),
                                u=[None if x != x else int(x) for x in s.u], d=[None if x != x else int(x) for x in s.d],
                                sig="".join("1" if x == 1 else "0" for x in s.sig),
                                oc="".join(str(int(x) + 2) if x == x else "2" for x in s.oc),
@@ -207,7 +208,8 @@ def html(S, mb, unit="stock", close="3:00 PM CT", year=252):
     chart = ('<div class="bln" id="mbc"><div class="blh"><b>Bull List % and uptrend / downtrend counts</b>'
              '<select id="mbg" aria-label="Group">' + "".join(f'<option value="{i}">{S.html_esc(g["s"])}</option>'
                                                              for i, g in enumerate(mb["chart"]["g"]))
-             + '</select><div class="bar blr">' + "".join(f'<button data-r="{k}"' + (' class="on"' if k == year // 4 else '') + f'>{lbl}</button>'
+             + '</select><div class="bar mbe" role="group" aria-label="Bull List averages"><button data-e="20" class="on">20 / 50 EMA</button>'
+               '<button data-e="5">5 / 10 EMA</button></div><div class="bar blr">' + "".join(f'<button data-r="{k}"' + (' class="on"' if k == year // 4 else '') + f'>{lbl}</button>'
                                                         for lbl, k in (("3M", year // 4), ("6M", year // 2), ("1Y", year), ("All", 0)))
              + '</div></div><div class="blk" id="mbk"></div><div class="mbc1"></div><div class="mbl">Uptrend ▲ / downtrend ▼ '
                f'{us}</div><div class="mbc2"></div></div>')
@@ -223,6 +225,7 @@ CSS = (".mbs{background:var(--card);border-radius:10px;padding:9px 12px;margin:8
        "#mbt tr.mbh td{background:color-mix(in srgb,var(--acc) 6%,var(--card));color:var(--mut);font-weight:600;position:static}"
        "#mbt tr.mbh td:first-child{position:sticky;left:0}"
        "#mbt tr.sel td{background:color-mix(in srgb,var(--acc) 9%,var(--card))}"
+       ".bar.mbe button{margin:0 4px 0 0}.bar.mbe button:first-child{margin-left:0}"
        ".mbc1{height:230px}.mbc2{height:170px}.mbl{font-size:11px;color:var(--mut);margin:4px 0 0}"
        "@media(max-width:600px){.mbc1{height:200px}.mbc2{height:150px}}")
 
@@ -243,6 +246,7 @@ PAGE_CSS = (".mb .hint,.mb .mut{color:var(--mut);font-size:12px}.mb .wn{color:#a
 
 JS = r"""
 (function(){const el=document.getElementById('mbc');if(!el||!MB)return;
+const em=[...el.querySelectorAll('.mbe button')];let E=20;const EK=()=>E===5?['e5','e10','5 EMA','10 EMA']:['e20','e50','20 EMA','50 EMA'];
 const lg=document.getElementById('mbk'),sel=document.getElementById('mbg'),b1=el.querySelector('.mbc1'),b2=el.querySelector('.mbc2'),N=MB.t.length;
 if(!window.LightweightCharts){b1.hidden=b2.hidden=true;lg.textContent='The chart could not load (chart library blocked).';return}
 const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();let g=0,span=+(el.querySelector('.blr button.on')||{dataset:{r:63}}).dataset.r;
@@ -262,23 +266,25 @@ const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('en-US'),cl=v=>v>0
 function leg(i){const G=MB.g[g];if(i==null||i<0||i>=N)i=N-1;if(G.b[i]==null){lg.textContent='';return}
 const oc=+G.oc[i]-2,ts=+G.ts[i]-4,du=i>0&&G.u[i-1]!=null?G.u[i]-G.u[i-1]:0,dd=i>0&&G.d[i-1]!=null?G.d[i]-G.d[i-1]:0,on=G.sig[i]==='1';
 const it=(c,l,x)=>'<span class="li"><i class="lk" style="background:'+c+'"></i>'+l+' <b>'+(x==null?'–':x.toFixed(1)+'%')+'</b></span>';
-lg.innerHTML='<div><span class="li"><b>'+DAY(MB.t[i])+' close</b></span>'+it(V('--up'),'Bull List',G.b[i])+it('#e8762b','20 EMA',G.e20[i])+it('#e0a020','50 EMA',G.e50[i])+'</div>'
+lg.innerHTML='<div><span class="li"><b>'+DAY(MB.t[i])+' close</b></span>'+it(V('--up'),'Bull List',G.b[i])+it('#e8762b',EK()[2],G[EK()[0]][i])+it('#e0a020',EK()[3],G[EK()[1]][i])+'</div>'
 +'<div><span class="li">▲ <b>'+G.u[i].toLocaleString('en-US')+'</b> up <span class="'+cl(du)+'">'+sg(du)+'</span></span><span class="li">▼ <b>'+G.d[i].toLocaleString('en-US')+'</b> down <span class="'+cl(-dd)+'">'+sg(dd)+'</span></span>'
 +'<span class="li">OC <b class="'+cl(oc)+'">'+(oc>0?'+':'')+oc+'</b></span><span class="li">TS <b class="'+cl(ts)+'">'+(ts>0?'+':'')+ts+'</b></span>'
 +'<span class="li">Signal <b class="'+(on?'up':'mut')+'">'+(on?'on':'off')+'</b></span></div>'}
 let sync=false;
 function fit(){[c1,c2].forEach(c=>{const ts=c.timeScale();if(!span||span>=N)ts.fitContent();else ts.setVisibleLogicalRange({from:N-span-0.5,to:N-0.5})})}
 function show(){const G=MB.g[g],f=a=>MB.t.map((t,i)=>a[i]==null?{time:t}:{time:t,value:a[i]});
-sb.setData(f(G.b));s20.setData(f(G.e20));s50.setData(f(G.e50));
+sb.setData(f(G.b));s20.setData(f(G[EK()[0]]||[]));s50.setData(f(G[EK()[1]]||[]));
 const UPC=V('--up'),DNC=V('--dn'),G1='#9aa3b0',G2='#c9ced6';
 hu.setData(MB.t.map((t,i)=>G.u[i]==null?{time:t}:{time:t,value:G.u[i],color:G.sig[i]==='1'?UPC:G1}));
 hd.setData(MB.t.map((t,i)=>G.d[i]==null?{time:t}:{time:t,value:-G.d[i],color:G.sig[i]==='1'?DNC:G2}));
 const eu=ema(G.u,10),ed=ema(G.d,10);au.setData(f(eu));ad.setData(f(ed.map(v=>v==null?null:-v)));
 fit();requestAnimationFrame(()=>requestAnimationFrame(fit));leg(null);
 document.querySelectorAll('#mbt tr[data-g]').forEach(r=>r.classList.toggle('sel',r.dataset.g===G.n))}
-const save=()=>{try{localStorage.setItem('mb',JSON.stringify({n:MB.g[g].n,span}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mb',JSON.stringify({n:MB.g[g].n,span,E}))}catch(e){}};
 const btns=[...el.querySelectorAll('.blr button')],setSpan=k=>{span=k;btns.forEach(b=>b.classList.toggle('on',+b.dataset.r===k))};
 function pick(n){const j=MB.g.findIndex(x=>x.n===n);if(j<0)return;g=j;sel.value=String(j);save();show()}
+const setE=k=>{E=k===5&&MB.g[0].e5?5:20;em.forEach(b=>b.classList.toggle('on',+b.dataset.e===E))};
+em.forEach(b=>b.onclick=()=>{setE(+b.dataset.e);save();show()});
 sel.onchange=()=>{g=+sel.value;save();show()};
 btns.forEach(b=>b.onclick=()=>{setSpan(+b.dataset.r);save();fit()});
 document.querySelectorAll('#mbt tr[data-g]').forEach(r=>r.addEventListener('click',e=>{if(e.target.closest('[data-tk]'))return;pick(r.dataset.g);el.scrollIntoView({behavior:'smooth',block:'start'})}));
@@ -289,6 +295,6 @@ const l=c.timeScale().coordinateToLogical(e.clientX-box.getBoundingClientRect().
 if(MB.g[g].b[i]==null)return;c1.setCrosshairPosition(MB.g[g].b[i],MB.t[i],sb);c2.setCrosshairPosition(MB.g[g].u[i],MB.t[i],hu);leg(i)}));
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!el.contains(e.target)){c1.clearCrosshairPosition();c2.clearCrosshairPosition();leg(null)}});
 try{const s=JSON.parse(localStorage.getItem('mb')||'null'),j=s?MB.g.findIndex(x=>x.n===s.n):-1;
-if(j>=0){g=j;sel.value=String(j)}if(s&&btns.some(b=>+b.dataset.r===s.span))setSpan(s.span)}catch(e){}
+if(j>=0){g=j;sel.value=String(j)}if(s&&btns.some(b=>+b.dataset.r===s.span))setSpan(s.span);if(s&&s.E)setE(s.E)}catch(e){}
 show()})();
 """

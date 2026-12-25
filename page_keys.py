@@ -222,6 +222,8 @@ def page_keys(market, cfg, ov):
           "over the 50 EMA. For {b} and the {gs} it's the same number as the rest of the page."),
         R(f"{ln('#e8762b')}{ln(WARN)}20 EMA / 50 EMA", "The Bull List's own 20-day and 50-day exponential averages. Above both = the "
           "group's breadth is in buy mode; under both = it has turned."),
+        R("20 / 50 EMA · 5 / 10 EMA buttons", "Switch the two average lines between the 20 and 50 EMA and the faster 5 and 10 EMA of "
+          "the Bull List. Only the lines and their numbers change: the Signal, TS and bar colours always use the 20 and 50."),
         R(f"{ln(DN, 'd')}Dashed lines", f"{os_} (oversold) and {ob} (overbought, no buys) in red, your lines; 50 and {pr} (the top of the "
           "prime zone) in grey."),
         R(f"{sw(UP)}{sw(DN)} Up / down bars", f"Bars above the middle = {us} in an uptrend (10 EMA over the 20 EMA); below = the rest, in "
