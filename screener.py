@@ -94,11 +94,36 @@ def _nasdaq_rows(url, **params):
     return find(j) or []
 
 
+US_LIST_MIRROR = "https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/{0}/{0}_full_tickers.json"
+
+
+def _us_rows():
+    """Nasdaq's stock screener rows. Nasdaq.com has hung for GitHub's runners since Dec 17 2026, which silently cut the
+    scan back to the S&P 500 every night (found Dec 25), so when it doesn't answer: a public GitHub copy of the same
+    screener download (NYSE, Nasdaq, NYSE American files, refreshed daily, same columns). Prices still come from Yahoo."""
+    try:
+        rows = _nasdaq_rows("https://api.nasdaq.com/api/screener/stocks", tableonly="true", download="true")
+        if len(rows) > 2000:
+            return rows, "Nasdaq.com"
+        print(f"  Nasdaq.com stock list: only {len(rows)} rows")
+    except Exception as e:
+        print("  Nasdaq.com stock list failed:", e)
+    import requests
+    rows = []
+    for x in ("nyse", "nasdaq", "amex"):
+        r = requests.get(US_LIST_MIRROR.format(x), timeout=60)
+        r.raise_for_status()
+        rows += r.json()
+    return rows, "the GitHub copy of Nasdaq's list"
+
+
 def all_us_stocks():
     """Every stock listed on the NYSE, Nasdaq and NYSE American (no ETFs, warrants, rights, units, preferreds or notes)
     last trading at LISTED_MIN or more, with its sector and industry: Nasdaq's stock screener, one download."""
     out = {}
-    for x in _nasdaq_rows("https://api.nasdaq.com/api/screener/stocks", tableonly="true", download="true"):
+    rows, src = _us_rows()
+    print(f"  all-US stock list from {src}: {len(rows)} rows")
+    for x in rows:
         sym = str(x.get("symbol") or "").strip().upper()
         if not re.fullmatch(r"[A-Z]{1,5}([./][A-Z]{1,2})?", sym):
             continue
@@ -163,6 +188,11 @@ def get_universe():
             syms |= NDX
         except Exception as e:
             print("  Nasdaq 100 list from Nasdaq.com failed:", e)
+    try:                                 # the Dow 30 always in the scan (user, 2026-12-25), even if the bigger lists fail
+        import market_breadth
+        syms |= set(market_breadth.DOW30)
+    except Exception as e:
+        print("  Dow 30 list failed:", e)
     print(f"  S&P 500: {len(sp500)}, Nasdaq 100: {len(NDX)}")
     if CFG["UNIVERSE"] == "all":         # every US-listed stock over $1 (user, 2026-12-03)
         try:
