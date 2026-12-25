@@ -28,6 +28,12 @@ jobs:
         env:
           PAGE_URL: https://txcoproducts-lang.github.io/Swing-Screener-/
         run: cd .github/page-check && node audit.mjs
+      - name: Every switch changes what it shows (Stocks, OVTLYR, Open, Crypto)
+        if: always()
+        env:
+          PAGE_URL: https://txcoproducts-lang.github.io/Swing-Screener-/
+          PAGES: "|ovtlyr/|open/|crypto/"
+        run: cd .github/page-check && node switches.mjs
       - name: Save screenshots to the page-check branch
         if: always()
         run: |
