@@ -1,0 +1,108 @@
+[desktop] title=Crypto Screener 2026-12-24 rows=4 sectorCharts=140
+[desktop] news: News for the market · open on TradingView ↗, iframes=1
+[desktop] sector news: News for STRK · open on TradingView ↗, iframes=1
+[desktop] stock news: News for STRK · open on TradingView ↗, iframes=1
+[desktop] backtests: BACKTESTS ON THIS PAGE | 6 | 4 plans, 2 research tests | PLANS THAT BEAT BTC | 0 of 4 | over 10 years | PAPER TRIAL | Day 50 of 175 | Oct 13, 2026 to Apr 6, 2027 | LEADING THE TRIAL | Claude's picks | -0.4% vs BTC -39.6%; plan cards=4, charts=9, research=2
+[desktop] backtests, 10-year view: Claude's picks leads at $33,435
+[desktop] paper tiles: Your system | Updated Dec 25, 5:35 PM ET | Your screener setups, as coins (no options) | $918.76 | ▼ -$81.24 (-8.1%) since Oct 13 · BTC -39.0% | 1 open position · 5 closed trades | Full breakdown → || Your system, after 2 PM | Updated Dec 25, 5:35 PM ET | Your rules, buying only after 2 PM Central | $980.56 | ▼ -$19.44 (-1.9%) since Oct 13 · BTC -39.0% | 1 open position · 3 closed trades | Full breakdown → || Claude's picks | Updated Dec 25, 5:35 PM ET | My AI picks list, as coins | $995.87 | ▼ -$4.13 (-0.4%) since Oct 13 · BTC -39.0% | 0 open positions · 17 closed trades | Full breakdown → || OVTLYR plan | Updated Dec 25, 5:35 PM ET | OVTLYR's Plan M and Plan ETF, as coins | $976.20 | ▼ -$23.80 (-2.4%) since Oct 13 · BTC -39.0% | 0 open positions · 1 closed trade | Full breakdown →
+[desktop] paper A: Value $918.76 -$81.24 since the start | Return -8.1% BTC -39.0% over the same days | Cash $640.96 1 open position worth $277.80 | Closed trades 5 0 won, 5 lost, -$84.34 in all
+[desktop] paper C: Value $980.56 -$19.44 since the start | Return -1.9% BTC -39.0% over the same days | Cash $682.93 1 open position worth $297.63 | Closed trades 3 0 won, 3 lost, -$24.39 in all
+[desktop] paper B: Value $995.87 -$4.13 since the start | Return -0.4% BTC -39.0% over the same days | Cash $995.87 0 open positions | Closed trades 17 5 won, 12 lost, -$4.13 in all
+[desktop] paper D: Value $976.20 -$23.80 since the start | Return -2.4% BTC -39.0% over the same days | Cash $976.20 0 open positions | Closed trades 1 0 won, 1 lost, -$23.80 in all
+[desktop] top picks nu: 0 rows
+[desktop] top picks bo: 0 rows
+[desktop] top picks ai: 10 rows
+[desktop] strongest sector list: 3 rows, 1 setups, top STRK 28.1, PEPE 27.4, ALGO 25.6; problems: none
+[desktop] Plan M list: Plan M coins: none at the Thu Dec 24 close (6:00 PM CT)
+[desktop] OVTLYR screener: Ready 0 | 2 rules away or fewer 21 | All 72 | All categories | AI & data | DeFi | Exchange tokens | Gaming | Infrastructure | Layer 1 | Layer 2 | Memes | Payments, rows shown=21
+[desktop] heatmap: Last 3 months, day by day at the Thu Dec 24 close (6:00 PM CT) | Crypto market 6% ▲ OS | Layer 2 14% ▲ OS | Exchange tokens 12% ▲ OS | Memes 12% ▲ OS | Layer 1 8% ▲ OS | DeFi 6% ▲ OS | AI & data 0% ▼ OS | Gaming 0% ▼ OS | Payments 0% ▼ OS | Infrastructure 0% ▼ OS | Oct Nov Dec
+[desktop] breadth line: Crypto market: Rising 6.0%5-day avg 5.4%10-day avg 4.9% | OS oversold, under 30 since Oct 17▲ above its 5-day average since Dec 24▲ above its 10-day average since Dec 13
+[desktop] strips: Crypto market: Jul 12 · Breadth 20% rising, avg 18% · 10% in uptrend · ▲ upswing · OS oversold | Layer 2: Breadth 14% rising, avg 13% · 14% in uptrend · ▲ upswing since Dec 17 · OS oversold | Memes: Breadth 13% rising, avg 11% · 13% in uptrend · ▲ upswing since Dec 16 · OS oversold | Layer 1: Breadth 8% rising, avg 5% · 4% in uptrend · ▲ upswing since Dec 24 · OS oversold | AI & data: Breadth 0% rising, avg 0% · 0% in uptrend · ▼ fading since Oct 12 · OS oversold | DeFi: Breadth 6% rising, avg 3% · 0% in uptrend · ▲ upswing since Dec 23 · OS oversold | Infrastructure: Breadth 0% rising, avg 0% · 0% in uptrend · ▼ fading since Oct 8 · OS oversold | Gaming: Breadth 0% rising, avg 8% · 0% in uptrend · ▼ fading since Dec 23 · OS oversold | Exchange tokens: Breadth 13% rising, avg 8% · 0% in uptrend · ▲ upswing since Dec 22 · OS oversold | Payments: Breadth 0% rising, avg 0% · 0% in uptrend · ▼ fading since Nov 8 · OS oversold
+[desktop] opened STRK: legend="Uptrend since 2026-12-17 · green = uptrend, red = downtrend "
+[desktop] info line: "Category Layer 2 · #1 of 9 · 14% rising · oversold under the 30 lineMarket BTC $49,181.67 +4.64% on Thu Dec 24 · BTC is not moving up (2 of 5 checks) · 6% of coins rising · oversold under the 30 line"
+[desktop] backtest: "Backtest, 2.3 years (2024-09-06 to 2026-12-24): your rules -33% · holding STRK -83% · holding BTC -9%Rules vs holding STRK: +50 pts · rules vs BTC: -24 pts · $1,000 became $667 on the rules, $165 hold"
+[desktop] daily 5Y: legend="Uptrend since 2026-12-17 · green = uptrend, red = downtrend "
+[desktop] 240: legend="Uptrend since 2026-12-18 · green = uptrend, red = downtrend "
+[desktop] W: legend="No trend since 2024-02-20 · green = uptrend, red = downtrend"
+[desktop] M: legend="No trend since 2024-02-01 · green = uptrend, red = downtrend"
+[desktop] tradingview iframe=1
+[desktop] type-ahead "e": 9 - ENA ENJ ENS EOS ETC ETH
+[desktop] type-ahead "et": 3 - ETC ETH ETHFI
+[desktop] type-ahead "eth": 2 - ETH ETHFI
+[desktop] search "strk": opened STRK, 8 cards, 76 signals: "Super Momentum setup · on your strongest list, #1 of 3 · #1 in Your system's buying order · strength score 28 · screener score 70Show every signal ▾"
+[desktop] search "layer 1": opened L1-IDX, 2 cards, 29 signals: "Layer 1 category · L1-IDX: the Layer 1 category, #4 of 9 by Rising, 8% rising, oversold, under the 30 line since Oct 17Show every signal ▾"
+[desktop] search "btc": opened BTC, 8 cards, 76 signals: "Not in your uptrend · strength score 14 · screener score 0Show every signal ▾"
+[desktop] search "zzqx": opened ZZQX, 1 cards, 20 signals: "ZZQX is not tracked by the screener, so only the TradingView chart is hereShow every signal ▾"
+[desktop] errors: 
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Failed to load resource: the server responded with a status of 404 ()
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+[phone] title=Crypto Screener 2026-12-24 rows=4 sectorCharts=140
+[phone] news: News for the market · open on TradingView ↗, iframes=1
+[phone] sector news: News for STRK · open on TradingView ↗, iframes=1
+[phone] stock news: News for STRK · open on TradingView ↗, iframes=1
+[phone] backtests: BACKTESTS ON THIS PAGE | 6 | 4 plans, 2 research tests | PLANS THAT BEAT BTC | 0 of 4 | over 10 years | PAPER TRIAL | Day 50 of 175 | Oct 13, 2026 to Apr 6, 2027 | LEADING THE TRIAL | Claude's picks | -0.4% vs BTC -39.6%; plan cards=4, charts=9, research=2
+[phone] backtests, 10-year view: Claude's picks leads at $33,435
+[phone] paper tiles: Your system | Updated Dec 25, 5:35 PM ET | Your screener setups, as coins (no options) | $918.76 | ▼ -$81.24 (-8.1%) since Oct 13 · BTC -39.0% | 1 open position · 5 closed trades | Full breakdown → || Your system, after 2 PM | Updated Dec 25, 5:35 PM ET | Your rules, buying only after 2 PM Central | $980.56 | ▼ -$19.44 (-1.9%) since Oct 13 · BTC -39.0% | 1 open position · 3 closed trades | Full breakdown → || Claude's picks | Updated Dec 25, 5:35 PM ET | My AI picks list, as coins | $995.87 | ▼ -$4.13 (-0.4%) since Oct 13 · BTC -39.0% | 0 open positions · 17 closed trades | Full breakdown → || OVTLYR plan | Updated Dec 25, 5:35 PM ET | OVTLYR's Plan M and Plan ETF, as coins | $976.20 | ▼ -$23.80 (-2.4%) since Oct 13 · BTC -39.0% | 0 open positions · 1 closed trade | Full breakdown →
+[phone] paper A: Value $918.76 -$81.24 since the start | Return -8.1% BTC -39.0% over the same days | Cash $640.96 1 open position worth $277.80 | Closed trades 5 0 won, 5 lost, -$84.34 in all
+[phone] paper C: Value $980.56 -$19.44 since the start | Return -1.9% BTC -39.0% over the same days | Cash $682.93 1 open position worth $297.63 | Closed trades 3 0 won, 3 lost, -$24.39 in all
+[phone] paper B: Value $995.87 -$4.13 since the start | Return -0.4% BTC -39.0% over the same days | Cash $995.87 0 open positions | Closed trades 17 5 won, 12 lost, -$4.13 in all
+[phone] paper D: Value $976.20 -$23.80 since the start | Return -2.4% BTC -39.0% over the same days | Cash $976.20 0 open positions | Closed trades 1 0 won, 1 lost, -$23.80 in all
+[phone] top picks nu: 0 rows
+[phone] top picks bo: 0 rows
+[phone] top picks ai: 10 rows
+[phone] strongest sector list: 3 rows, 1 setups, top STRK 28.1, PEPE 27.4, ALGO 25.6; problems: none
+[phone] Plan M list: Plan M coins: none at the Thu Dec 24 close (6:00 PM CT)
+[phone] OVTLYR screener: Ready 0 | 2 rules away or fewer 21 | All 72 | All categories | AI & data | DeFi | Exchange tokens | Gaming | Infrastructure | Layer 1 | Layer 2 | Memes | Payments, rows shown=21
+[phone] heatmap: Last 3 months, day by day at the Thu Dec 24 close (6:00 PM CT) | Crypto market 6% ▲ OS | Layer 2 14% ▲ OS | Exchange tokens 12% ▲ OS | Memes 12% ▲ OS | Layer 1 8% ▲ OS | DeFi 6% ▲ OS | AI & data 0% ▼ OS | Gaming 0% ▼ OS | Payments 0% ▼ OS | Infrastructure 0% ▼ OS | Oct Nov Dec
+[phone] breadth line: Crypto market: Rising 6.0%5-day avg 5.4%10-day avg 4.9% | OS oversold, under 30 since Oct 17▲ above its 5-day average since Dec 24▲ above its 10-day average since Dec 13
+[phone] strips: Crypto market: Jul 14 · Breadth 29% rising, avg 20% · 14% in uptrend · ▲ upswing · OS oversold | Layer 2: Breadth 14% rising, avg 13% · 14% in uptrend · ▲ upswing since Dec 17 · OS oversold | Memes: Breadth 13% rising, avg 11% · 13% in uptrend · ▲ upswing since Dec 16 · OS oversold | Layer 1: Breadth 8% rising, avg 5% · 4% in uptrend · ▲ upswing since Dec 24 · OS oversold | AI & data: Breadth 0% rising, avg 0% · 0% in uptrend · ▼ fading since Oct 12 · OS oversold | DeFi: Breadth 6% rising, avg 3% · 0% in uptrend · ▲ upswing since Dec 23 · OS oversold | Infrastructure: Breadth 0% rising, avg 0% · 0% in uptrend · ▼ fading since Oct 8 · OS oversold | Gaming: Breadth 0% rising, avg 8% · 0% in uptrend · ▼ fading since Dec 23 · OS oversold | Exchange tokens: Breadth 13% rising, avg 8% · 0% in uptrend · ▲ upswing since Dec 22 · OS oversold | Payments: Breadth 0% rising, avg 0% · 0% in uptrend · ▼ fading since Nov 8 · OS oversold
+[phone] opened STRK: legend="Uptrend since 2026-12-17 · green = uptrend, red = downtrend "
+[phone] info line: "Category Layer 2 · #1 of 9 · 14% rising · oversold under the 30 lineMarket BTC $49,181.67 +4.64% on Thu Dec 24 · BTC is not moving up (2 of 5 checks) · 6% of coins rising · oversold under the 30 line"
+[phone] backtest: "Backtest, 2.3 years (2024-09-06 to 2026-12-24): your rules -33% · holding STRK -83% · holding BTC -9%Rules vs holding STRK: +50 pts · rules vs BTC: -24 pts · $1,000 became $667 on the rules, $165 hold"
+[phone] daily 5Y: legend="Uptrend since 2026-12-17 · green = uptrend, red = downtrend "
+[phone] 240: legend="Uptrend since 2026-12-18 · green = uptrend, red = downtrend "
+[phone] W: legend="No trend since 2024-02-20 · green = uptrend, red = downtrend"
+[phone] M: legend="No trend since 2024-02-01 · green = uptrend, red = downtrend"
+[phone] tradingview iframe=1
+[phone] type-ahead "e": 9 - ENA ENJ ENS EOS ETC ETH
+[phone] type-ahead "et": 3 - ETC ETH ETHFI
+[phone] type-ahead "eth": 2 - ETH ETHFI
+[phone] search "strk": opened STRK, 8 cards, 76 signals: "Super Momentum setup · on your strongest list, #1 of 3 · #1 in Your system's buying order · strength score 28 · screener score 70Show every signal ▾"
+[phone] search "layer 1": opened L1-IDX, 2 cards, 29 signals: "Layer 1 category · L1-IDX: the Layer 1 category, #4 of 9 by Rising, 8% rising, oversold, under the 30 line since Oct 17Show every signal ▾"
+[phone] search "btc": opened BTC, 8 cards, 76 signals: "Not in your uptrend · strength score 14 · screener score 0Show every signal ▾"
+[phone] search "zzqx": opened ZZQX, 1 cards, 20 signals: "ZZQX is not tracked by the screener, so only the TradingView chart is hereShow every signal ▾"
+[phone] errors: 
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  console: Failed to load resource: the server responded with a status of 404 ()
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
