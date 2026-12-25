@@ -13,7 +13,7 @@ Manual use:
 
 Tune your rules in the CFG block below (delta target, DTE, min volume, SMA vs EMA).
 """
-import argparse, datetime as dt, io, json, math, re, sys
+import argparse, datetime as dt, io, json, math, os, re, sys
 from collections import Counter
 from pathlib import Path
 import numpy as np
@@ -158,28 +158,32 @@ def get_universe():
     subs = dict(zip(tk, sp["GICS Sub-Industry"])) if "GICS Sub-Industry" in sp.columns else {}   # for industry strength
     syms = set(sectors)
     sp500 = set(sectors)                 # the breadth view counts S&P 500 stocks only
-    try:
-        for t in tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
-            col = next((c for c in ("Ticker", "Symbol") if c in t.columns), None)
-            if col and len(t) > 50:
-                t[col] = t[col].astype(str).str.replace(".", "-", regex=False)
-                syms |= set(t[col])
-                NDX.update(t[col])
-                scol = next((c for c in t.columns if "Sector" in str(c) or "Industry" in str(c)), None)
-                if scol:
-                    for tk, sec in zip(t[col], t[scol].astype(str)):
-                        sectors.setdefault(tk, ICB_TO_GICS.get(sec, sec))
-                ncol = next((c for c in ("Company", "Security") if c in t.columns), None)
-                if ncol:
-                    for tk, nm in zip(t[col], t[ncol].astype(str)):
-                        NAMES.setdefault(tk, nm)
-                ucol = next((c for c in t.columns if "Sub" in str(c)), None)
-                if ucol:
-                    for tk, sub in zip(t[col], t[ucol].astype(str)):
-                        subs.setdefault(tk, sub)
-                break
-    except Exception as e:
-        print("  Nasdaq 100 list from Wikipedia failed:", e)
+    for url in ("https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",   # the members table moved here (~Oct 2026)
+                "https://en.wikipedia.org/wiki/Nasdaq-100"):
+        if NDX:
+            break
+        try:
+            for t in tables(url):
+                col = next((c for c in ("Ticker", "Symbol") if c in t.columns), None)
+                if col and len(t) > 50:
+                    t[col] = t[col].astype(str).str.replace(".", "-", regex=False)
+                    syms |= set(t[col])
+                    NDX.update(t[col])
+                    scol = next((c for c in t.columns if "Sector" in str(c) or "Industry" in str(c)), None)
+                    if scol:
+                        for tk, sec in zip(t[col], t[scol].astype(str)):
+                            sectors.setdefault(tk, ICB_TO_GICS.get(sec, sec))
+                    ncol = next((c for c in ("Company", "Security") if c in t.columns), None)
+                    if ncol:
+                        for tk, nm in zip(t[col], t[ncol].astype(str)):
+                            NAMES.setdefault(tk, nm)
+                    ucol = next((c for c in t.columns if "Sub" in str(c)), None)
+                    if ucol:
+                        for tk, sub in zip(t[col], t[ucol].astype(str)):
+                            subs.setdefault(tk, sub)
+                    break
+        except Exception as e:
+            print("  Nasdaq 100 list from Wikipedia failed:", url, e)
     if not NDX:                          # Wikipedia's table moved (it stopped loading in Oct 2026): Nasdaq's own list
         try:
             NDX.update(re.sub(r"[./]", "-", str(r.get("symbol") or "").strip().upper())
@@ -188,6 +192,21 @@ def get_universe():
             syms |= NDX
         except Exception as e:
             print("  Nasdaq 100 list from Nasdaq.com failed:", e)
+    ndx_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history", "ndx.json")
+    if len(NDX) >= 90:                   # keep the last good list, for nights neither source answers
+        try:
+            with open(ndx_file, "w") as f:
+                json.dump(sorted(NDX), f)
+        except Exception as e:
+            print("  saving the Nasdaq 100 list failed:", e)
+    elif not NDX:
+        try:
+            with open(ndx_file) as f:
+                NDX.update(json.load(f))
+            syms |= NDX
+            print(f"  Nasdaq 100 list: both sources failed, using the last saved list ({len(NDX)})")
+        except Exception as e:
+            print("  no saved Nasdaq 100 list:", e)
     try:                                 # the Dow 30 always in the scan (user, 2026-12-25), even if the bigger lists fail
         import market_breadth
         syms |= set(market_breadth.DOW30)
