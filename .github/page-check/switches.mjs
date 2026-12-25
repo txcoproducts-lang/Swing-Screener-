@@ -69,20 +69,36 @@ for (const path of pages) {
       await p.waitForTimeout(400);
       const vis = shown && await p.evaluate(id => { const e = document.querySelector(`[data-swid="${id}"]`); return !!(e && e.offsetParent !== null && e.getClientRects().length); }, g.id);
       if (!vis) { log(`skipped    ${path || "/"} ${g.tab || "(no tab)"} "${g.label}" [${g.labels.join(" | ")}]: not on screen (inside a closed pop-up or hidden tab)`); continue; }
-      const seen = new Map();
-      for (let i = 0; i < g.n; i++) {
-        if (g.kind === "buttons") await p.evaluate(([id, i]) => [...document.querySelector(`[data-swid="${id}"]`).children].filter(c => c.tagName === "BUTTON")[i].click(), [g.id, i]);
-        else await p.evaluate(([id, i]) => { const s = document.querySelector(`[data-swid="${id}"]`); s.selectedIndex = i; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); }, [g.id, i]);
-        await p.waitForTimeout(wait);
-        const h = await snap(g.id, rootSel);
-        if (!seen.has(h)) seen.set(h, []);
-        seen.get(h).push(g.labels[i]);
+      const run = async () => {
+        const seen = new Map();
+        for (let i = 0; i < g.n; i++) {
+          if (g.kind === "buttons") await p.evaluate(([id, i]) => [...document.querySelector(`[data-swid="${id}"]`).children].filter(c => c.tagName === "BUTTON")[i].click(), [g.id, i]);
+          else await p.evaluate(([id, i]) => { const s = document.querySelector(`[data-swid="${id}"]`); s.selectedIndex = i; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); }, [g.id, i]);
+          await p.waitForTimeout(wait);
+          const h = await snap(g.id, rootSel);
+          if (!seen.has(h)) seen.set(h, []);
+          seen.get(h).push(g.labels[i]);
+        }
+        return [...seen.values()].filter(v => v.length > 1);
+      };
+      let same = await run(), widened = "";
+      // a filter drop-down can look dead only because a narrower filter beside it (e.g. OVTLYR "Ready") leaves too few rows:
+      // widen that filter to its "All ..." button and test again before calling it a bug
+      if (same.length && g.kind === "select") {
+        widened = await p.evaluate(id => {
+          const el = document.querySelector(`[data-swid="${id}"]`), box = el && el.closest("section, div.mkt")?.parentElement;
+          const all = box && [...box.querySelectorAll("button")].find(b => /^All\b/.test(b.innerText.trim()) && !b.classList.contains("on"));
+          if (!all) return "";
+          const on = [...all.parentElement.querySelectorAll("button.on")][0]; if (on) on.dataset.swprev = "1";
+          all.click(); return all.innerText.trim();
+        }, g.id);
+        if (widened) { await p.waitForTimeout(wait); same = await run(); }
       }
-      const same = [...seen.values()].filter(v => v.length > 1);
       const where = `${path || "/"} ${g.tab || "(no tab)"} ${g.kind} "${g.label}" [${g.labels.join(" | ")}]`;
       if (same.length) { bad++; log(`NO CHANGE  ${where}: ${same.map(v => v.join(" = ")).join("; ")} show the same thing`); }
-      else log(`ok         ${where}`);
+      else log(`ok         ${where}${widened ? ` (after widening to "${widened}")` : ""}`);
       // put the switch back the way it was, so the next one is tested from the normal view
+      if (widened) await p.evaluate(() => { const b = document.querySelector('[data-swprev="1"]'); if (b) { delete b.dataset.swprev; b.click(); } });
       if (g.kind === "buttons") await p.evaluate(([id, i]) => [...document.querySelector(`[data-swid="${id}"]`).children].filter(c => c.tagName === "BUTTON")[i].click(), [g.id, g.first]);
       else await p.evaluate(([id, i]) => { const s = document.querySelector(`[data-swid="${id}"]`); s.selectedIndex = i; s.dispatchEvent(new Event("change", { bubbles: true })); }, [g.id, g.first]);
       await p.waitForTimeout(wait);
