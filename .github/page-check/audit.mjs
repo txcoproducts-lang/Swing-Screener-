@@ -113,7 +113,9 @@ log(`rows with an options contract: ${res.stats.withContract}`);
 // ---- 1b. top picks lists against the chart data
 const pk = await p.evaluate(async () => {
   const out = { issues: [], counts: {}, calls: {}, misses: {}, none: {} };
-  const asof = (document.querySelector(".meta").textContent.match(/as of (\d{4}-\d{2}-\d{2})/) || [])[1];
+  // the header's meta line now reads "Data as of Thu Dec 24, 2026", so take the ISO day from the page title ("Swing Screener 2026-12-24")
+  const asof = (document.title.match(/(\d{4}-\d{2}-\d{2})/) || document.querySelector(".meta").textContent.match(/as of (\d{4}-\d{2}-\d{2})/) || [])[1];
+  if (!asof) out.issues.push("could not read the page's data day from the title");
   const v = (r, i) => r.cells[i].dataset.v;
   for (const id of ["pk-nu", "pk-bo", "pk-ai"]) {
     const rows = [...document.querySelectorAll(`#${id} tbody tr`)];
