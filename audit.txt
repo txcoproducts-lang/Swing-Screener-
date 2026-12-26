@@ -1,0 +1,69 @@
+tickers with charts: 782
+order block boxes: 17084 (2488 untouched)
+daily bars per ticker: min 216, median 1260, max 1260 (5 years is about 1,260)
+missing data files: CON, VRSN, SLN, DUOL, RVTY, ARDT, DGX, ENR, TLN, TRLV, TBBB, SITE, NOMD, PAR, IMAX, EPAM, PSN, TXNM, GLOB, CBOE, EPR, FTS, SENS, SMA, VIA, TMDX, ABSI, CYRX, EAT, NSC, GNRC, WAB, GSAT, DEO, APPN, ELVN, SMG, PBA, PSA, HGTY, WAT, SIBN, ENOV, MHK, VYX, REGN, LPX, ROP, ZGN, PPLI
+missing M: 25 (NTSK, JLHL, CHYM, SLDE, JBS, LIFE, RAL, MDLN, HNGE, EQPT, MIAX, SHAZ, BLSH, ALH, SOLS)
+data issues: 1
+  SHEL D bad high/low at 2023-01-24
+table vs data mismatches: 0
+RSI / CCI vs data: 436 stocks checked, 0 off
+rows with an options contract: 5
+10-year backtests: 725 (years covered: min 0.4, median 10); rules beat holding on 141; table stocks without one: LIFE, MDLN, EQPT, SHAZ, AGLT, MWH, VSNT
+  medians: in the market 36% of days, 26 trades, 36% winners; 17688 trades, average 1.95%, median -2.56%; ended by {"stop":4202,"exit":13218,"open":268}
+  XLK rules 240% hold 652.7% spy 282.1% n 29 win 55% in 60%
+  SPY rules 106.2% hold 282.1% spy 282.1% n 31 win 52% in 67%
+  EMR rules -28.4% hold 264.9% spy 282.1% n 37 win 35% in 43%
+  AAPL rules 345.2% hold 1183.4% spy 282.1% n 29 win 55% in 52%
+top picks: 33 new uptrends, 10 breakout watch, 10 AI picks; issues: 2
+  AI picks: 5 in Information Technology (max 3)
+  AI picks: a rank above 20 (1,3,5,10,22,23,30,42,57)
+pk-nu calls that fit: 8 of 33, closest shown in grey: 6; none for OMC (none fits: no call 0.50-0.80 delta with OI over 500), CUZ (none fits: no call 0.50-0.80 delta with OI over 500), DOCS (none fits: no call 0.50-0.80 delta with OI over 500), SFL (none fits: no call 0.50-0.80 delta with OI over 500), ARES (none fits: no call 0.50-0.80 delta with OI over 500), COMP (none fits: no call 0.50-0.80 delta with OI over 500), FSK (none fits: no call 0.50-0.80 delta with OI over 500), NP (none fits: no call 0.50-0.80 delta with OI over 500), O (none fits: no call 0.50-0.80 delta with OI over 500), HSIC (none fits: no call 0.50-0.80 delta with OI over 500), INVH (none fits: no call 0.50-0.80 delta with OI over 500), NTST (none fits: no expiry 15-30 days out)
+pk-bo calls that fit: 1 of 10, closest shown in grey: 0; none for BRZE (none fits: no call 0.50-0.80 delta with OI over 500), INSM (none fits: no call 0.50-0.80 delta with OI over 500), MOD (none fits: no call 0.50-0.80 delta with OI over 500), LIND (none fits: no call 0.50-0.80 delta with OI over 500), VIV (none fits: no call 0.50-0.80 delta with OI over 500), VRNS (none fits: no call 0.50-0.80 delta with OI over 500), YUMC (none fits: no call 0.50-0.80 delta with OI over 500), KNTK (none fits: no call 0.50-0.80 delta with OI over 500), SYNA (none fits: no call 0.50-0.80 delta with OI over 500)
+pk-ai calls that fit: 5 of 10, closest shown in grey: 0; none for XERS (none fits: no call 0.50-0.80 delta with OI over 500), TXG (none fits: no call 0.50-0.80 delta with OI over 500), PAYS (none fits: no call 0.50-0.80 delta with OI over 500), SLS (none fits: no call 0.50-0.80 delta with OI over 500), BNAI (none fits: no expiry 15-30 days out)
+filter setups: 258 rows, 0 wrong
+filter Super: 225 rows, 0 wrong
+filter Regular: 33 rows, 0 wrong
+filter Momentum: 229 rows, 0 wrong
+filter Pullback: 29 rows, 0 wrong
+filter Overbought: 0 rows, 0 wrong
+filter all: 445 rows, 0 wrong
+overbought rule: 258 setups, 0 marked Overbought, 6 oversold, market breadth 39.8; problems: none
+sector Communication Services: 20 rows ok
+sector Health Care: 48 rows ok
+sector Real Estate: 32 rows ok
+sector Information Technology: 47 rows ok
+sector Industrials: 18 rows ok
+sector Utilities: 11 rows ok
+sector Consumer Discretionary: 42 rows ok
+sector Consumer Staples: 7 rows ok
+sector Financials: 21 rows ok
+sector Energy: 9 rows ok
+sector Materials: 3 rows ok
+sector Other: 0 rows ok
+sorted 28 columns checked 2-13, 0 bad
+breadth view: 12 heatmap rows x 63 days, 84 strip canvases, problems: none
+breadth line: 12 groups x 471 days from 2025-02-11, 7 canvases, problems: none
+Plan M list: 5 stocks (summary says 5), 3 new (summary says 3), 11 dropped, the Market box link opens it: true
+tickers on the page: 782; opening 214 of them
+opened 214 tickers x 4 timeframes (daily also at 5Y), problems: 16
+  NTSK M: "No M data for NTSK." 
+  JLHL M: "No M data for JLHL." 
+  CHYM M: "No M data for CHYM." 
+  SLDE M: "No M data for SLDE." 
+  LIFE M: "No M data for LIFE." 
+  JBS M: "No M data for JBS." 
+  IQMX M: "No M data for IQMX." 
+  MWH M: "No M data for MWH." 
+  NAVN M: "No M data for NAVN." 
+  VRSN: no trend data (Trend data not available for VRSN here, showing the indicato)
+  TRLV: no trend data (Trend data not available for TRLV here, showing the indicato)
+  SITE: no trend data (Trend data not available for SITE here, showing the indicato)
+  TXNM: no trend data (Trend data not available for TXNM here, showing the indicato)
+  APPN: no trend data (Trend data not available for APPN here, showing the indicato)
+  VYX: no trend data (Trend data not available for VYX here, showing the indicator)
+  VOYG M: "No M data for VOYG." 
+paper A Your system: $2,794.20 (updated 2026-12-24 17:35), cash $952.31, 2 open, 11 closed, 79 log lines, 31 closes; problems: none
+paper C Your system, after 2 PM: $1,677.58 (updated 2026-12-24 17:35), cash $664.35, 2 open, 9 closed, 75 log lines, 31 closes; problems: none
+paper B Claude's picks: $3,722.11 (updated 2026-12-24 17:35), cash $1,127.95, 6 open, 25 closed, 111 log lines, 31 closes; problems: none
+paper D OVTLYR plan: $4,074.26 (updated 2026-12-24 17:35), cash $0.00, 1 open, 9 closed, 82 log lines, 31 closes; problems: none
+page errors overall: none

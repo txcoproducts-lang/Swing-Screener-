@@ -1,0 +1,144 @@
+[desktop] title=Swing Screener 2026-12-24 rows=445 sectorCharts=168
+[desktop] news: News for the market · open on TradingView ↗, iframes=1
+[desktop] sector news: News for Communication (XLC) · open on TradingView ↗, iframes=1
+[desktop] stock news: News for ATEN · open on TradingView ↗, iframes=1
+[desktop] backtests: BACKTESTS ON THIS PAGE | 10 | 4 plans, 6 research tests | PLANS THAT BEAT SPY | 1 of 4 | over 10 years: OVTLYR plan | PAPER TRIAL | Day 30 of 119 | Oct 15, 2026 to Apr 6, 2027 | LEADING THE TRIAL | OVTLYR plan | -18.5% vs SPY -3.8%; plan cards=4, charts=10, research=6
+[desktop] backtests, 10-year view: OVTLYR plan leads at $123,846
+[desktop] signal changes: 20 closes; New buy signals on the Thu Dec 24, 3:00 PM CT close | 62 | no buy signal at the Wed Dec 23, 3:00 PM CT close, one at this close | RPDbroke its 20-day high | QMCObroke its 20-day high | MGNIbroke its 20-day high | SMPLbroke its 20-day high | KODKbroke its 20-day high | Umomentum setup | CWENjoined th; width 1400
+[desktop] sector breadth 20 closes: 12 rows, 20 closes
+[desktop] paper tiles: Your system | Updated Dec 24, 5:35 PM ET | Your screener setups and option rules | $2,794.20 | ▼ -$2,205.80 (-44.1%) since Oct 15 · SPY -3.9% | 2 open positions · 11 closed trades | Full breakdown → || Your system, after 2 PM | Updated Dec 24, 5:35 PM ET | Your rules, buying only after 2 PM Central | $1,677.58 | ▼ -$3,322.42 (-66.4%) since Oct 15 · SPY -3.9% | 2 open positions · 9 closed trades | Full breakdown → || Claude's picks | Updated Dec 24, 5:35 PM ET | My AI picks list, as shares | $3,722.11 | ▼ -$1,277.89 (-25.6%) since Oct 15 · SPY -3.9% | 6 open positions · 25 closed trades | Full breakdown → || OVTLYR plan | Updated Dec 24, 5:35 PM ET | OVTLYR's Plan M, Plan ETF and SGOV, as shares | $4,074.26 | ▼ -$925.74 (-18.5%) since Oct 15 · SPY -3.9% | 1 open position · 9 closed trades | Full breakdown →
+[desktop] paper A: Value $2,794.20 -$2,205.80 since the start | Return -44.1% SPY -3.9% over the same days | Cash $952.31 2 open positions worth $1,841.89 | Closed trades 11 2 won, 9 lost, -$2,637.32 in all
+[desktop] paper C: Value $1,677.58 -$3,322.42 since the start | Return -66.4% SPY -3.9% over the same days | Cash $664.35 2 open positions worth $1,013.23 | Closed trades 9 0 won, 9 lost, -$3,339.40 in all
+[desktop] paper B: Value $3,722.11 -$1,277.89 since the start | Return -25.6% SPY -3.9% over the same days | Cash $1,127.95 6 open positions worth $2,594.16 | Closed trades 25 7 won, 18 lost, -$1,472.54 in all
+[desktop] paper D: Value $4,074.26 -$925.74 since the start | Return -18.5% SPY -3.9% over the same days | Cash $0.00 1 open position worth $4,074.26 | Closed trades 9 0 won, 9 lost, -$889.28 in all
+[desktop] top picks nu: 33 rows
+[desktop] top picks bo: 10 rows
+[desktop] top picks ai: 10 rows
+[desktop] strongest sector list: 25 rows, 23 setups, top ATEN 68.6, EXTR 68.1, LILAK 67.5, DIS 67.0, CHTR 66.4; problems: none
+[desktop] Plan M list: Plan M stocks: 5 3 new 11 dropped
+[desktop] OVTLYR screener: Ready 5 | 2 rules away or fewer 400 | All 1283 | All sectors | Communication Services | Consumer Discretionary | Consumer Staples | Energy | Financials | Health Care | Industrials | Information Technology | Materials | Other | Real Estate | Utilities, rows shown=400
+[desktop] heatmap: Last 3 months, day by day at the Thu Dec 24 close (3:00 PM CT) | S&P 500 40% ▲ | Communication 82% ▲ | Real Estate 69% ▲ | Health Care 57% ▲ | Technology 45% ▲ | Industrials 43% ▲ | Energy 32% ▲ | Discretionary 31% ▲ | Staples 28% ▼ OS | Utilities 24% ▼ OS | Financials 22% ▲ OS | Materials 9% ▼ OS | Oct Nov Dec
+[desktop] breadth line: S&P 500: Rising 39.8%5-day avg 34.6%10-day avg 34.4% | ▲ above its 5-day average since Dec 18▲ above its 10-day average since Dec 23
+[desktop] breadth line: Technology: Rising 45.3%5-day avg 43.9%10-day avg 39.9% | ▲ above its 5-day average since Dec 23▲ above its 10-day average since Dec 16
+[desktop] sector performance: S&P 500 SPY +3.32% rising 40% | Technology XLK +6.83% rising 45% | Health Care XLV -1.36% rising 57% | Financials XLF +0.37% rising 22% | Discretionary XLY +1.33% rising 31% | Communication XLC +13.37% rising 82% | Industrials XLI +5.33% rising 43% | Staples XLP -2.15% rising 28% | Energy XLE +3.38% rising 32% | Utilities XLU +1.49% rising 24% | Real Estate XLRE +4.95% rising 69% | Materials XLB -0.06% rising 9%
+[desktop] strips: S&P 500: Breadth 40% rising, avg 34% · 33% in uptrend · ▲ upswing since Dec 23 | Communication Services: Breadth 82% rising, avg 66% · 64% in uptrend · ▲ upswing since Dec 17 | Health Care: Breadth 57% rising, avg 43% · 55% in uptrend · ▲ upswing since Dec 21 | Real Estate: Breadth 69% rising, avg 53% · 48% in uptrend · ▲ upswing since Dec 22 | Information Technology: Breadth 45% rising, avg 40% · 32% in uptrend · ▲ upswing since Dec 16 | Industrials: Breadth 43% rising, avg 37% · 33% in uptrend · ▲ upswing since Dec 22 | Utilities: Breadth 24% rising, avg 26% · 21% in uptrend · ▼ fading since Dec 8 · OS oversold | Consumer Discretionary: Breadth 31% rising, avg 31% · 25% in uptrend · ▲ upswing since Dec 24 | Consumer Staples: Breadth 28% rising, avg 31% · 25% in uptrend · ▼ fading since Dec 8 · OS oversold | Financials: Breadth 22% rising, avg 20% · 20% in uptrend · ▲ upswing since Dec 24 · OS oversold | Energy: Breadth 32% rising, avg 21% · 32% in uptrend · ▲ upswing since Dec 17 | Materials: Breadth 9% rising, avg 13% · 9% in uptrend · ▼ fading since Dec 10 · OS oversold
+[desktop] opened OKE: legend="Uptrend since 2026-12-21 · green = uptrend, red = downtrend "
+[desktop] info line: "Sector Energy · #6 of 11 · 32% rising · ▲ upswing since Dec 17 · XLE $62.08 +0.88% on Thu Dec 24Market SPY $740.23 +0.79% on Thu Dec 24 · SPY is not moving up (4 of 5 checks) · 40% of S&P 500 stocks rising · ▲ upswing since Dec 23"
+[desktop] backtest: "Backtest, 10 years (2016-12-27 to 2026-12-24): your rules +63% · holding OKE +194% · holding SPY +282%Rules vs holding OKE: -131 pts · rules vs SPY: -219 pts · $1,000 became $1,630 on the rules, $2,93"
+[desktop] daily 5Y: legend="Uptrend since 2026-12-21 · green = uptrend, red = downtrend "
+[desktop] 240: legend="Uptrend since 2026-12-21 · green = uptrend, red = downtrend "
+[desktop] W: legend="Uptrend since 2026-12-14 · green = uptrend, red = downtrend "
+[desktop] M: legend="Uptrend since 2026-02-01 · green = uptrend, red = downtrend "
+[desktop] tradingview iframe=1
+[desktop] type-ahead "s": 40 - S SA SB SD SE SF
+[desktop] type-ahead "sp": 36 - SPB SPE SPG SPH SPT SPY
+[desktop] type-ahead "spy": 3 - SPY SGP SYRE
+[desktop] search "oke": opened OKE, 9 cards, 80 signals: "Oneok · Super Momentum setup · on your strongest list, #293 of 350 · #162 in Your system's buying order · strength score 43 · screener score 84Show every signal"
+[desktop] search "technology": opened XLK, 2 cards, 30 signals: "Technology sector · XLK: the Technology sector, #4 of 11 by Rising, 45% rising, ▲ upswing since Dec 16Show every signal ▾"
+[desktop] search "spy": opened SPY, 1 cards, 21 signals: "the market · SPY: the market. Not moving up (4 of 5 checks)Show every signal ▾"
+[desktop] search "zzqx": opened ZZQX, 1 cards, 21 signals: "ZZQX is not tracked by the screener, so only the TradingView chart is hereShow every signal ▾"
+[desktop] errors: 
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  console: Failed to load resource: the server responded with a status of 404 ()
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+[phone] title=Swing Screener 2026-12-24 rows=445 sectorCharts=168
+[phone] news: News for the market · open on TradingView ↗, iframes=1
+[phone] sector news: News for Communication (XLC) · open on TradingView ↗, iframes=1
+[phone] stock news: News for ATEN · open on TradingView ↗, iframes=1
+[phone] backtests: BACKTESTS ON THIS PAGE | 10 | 4 plans, 6 research tests | PLANS THAT BEAT SPY | 1 of 4 | over 10 years: OVTLYR plan | PAPER TRIAL | Day 30 of 119 | Oct 15, 2026 to Apr 6, 2027 | LEADING THE TRIAL | OVTLYR plan | -18.5% vs SPY -3.8%; plan cards=4, charts=10, research=6
+[phone] backtests, 10-year view: OVTLYR plan leads at $123,846
+[phone] signal changes: 20 closes; New buy signals on the Thu Dec 24, 3:00 PM CT close | 62 | no buy signal at the Wed Dec 23, 3:00 PM CT close, one at this close | RPDbroke its 20-day high | QMCObroke its 20-day high | MGNIbroke its 20-day high | SMPLbroke its 20-day high | KODKbroke its 20-day high | Umomentum setup | CWENjoined th; width 390
+[phone] sector breadth 20 closes: 12 rows, 20 closes
+[phone] paper tiles: Your system | Updated Dec 24, 5:35 PM ET | Your screener setups and option rules | $2,794.20 | ▼ -$2,205.80 (-44.1%) since Oct 15 · SPY -3.9% | 2 open positions · 11 closed trades | Full breakdown → || Your system, after 2 PM | Updated Dec 24, 5:35 PM ET | Your rules, buying only after 2 PM Central | $1,677.58 | ▼ -$3,322.42 (-66.4%) since Oct 15 · SPY -3.9% | 2 open positions · 9 closed trades | Full breakdown → || Claude's picks | Updated Dec 24, 5:35 PM ET | My AI picks list, as shares | $3,722.11 | ▼ -$1,277.89 (-25.6%) since Oct 15 · SPY -3.9% | 6 open positions · 25 closed trades | Full breakdown → || OVTLYR plan | Updated Dec 24, 5:35 PM ET | OVTLYR's Plan M, Plan ETF and SGOV, as shares | $4,074.26 | ▼ -$925.74 (-18.5%) since Oct 15 · SPY -3.9% | 1 open position · 9 closed trades | Full breakdown →
+[phone] paper A: Value $2,794.20 -$2,205.80 since the start | Return -44.1% SPY -3.9% over the same days | Cash $952.31 2 open positions worth $1,841.89 | Closed trades 11 2 won, 9 lost, -$2,637.32 in all
+[phone] paper C: Value $1,677.58 -$3,322.42 since the start | Return -66.4% SPY -3.9% over the same days | Cash $664.35 2 open positions worth $1,013.23 | Closed trades 9 0 won, 9 lost, -$3,339.40 in all
+[phone] paper B: Value $3,722.11 -$1,277.89 since the start | Return -25.6% SPY -3.9% over the same days | Cash $1,127.95 6 open positions worth $2,594.16 | Closed trades 25 7 won, 18 lost, -$1,472.54 in all
+[phone] paper D: Value $4,074.26 -$925.74 since the start | Return -18.5% SPY -3.9% over the same days | Cash $0.00 1 open position worth $4,074.26 | Closed trades 9 0 won, 9 lost, -$889.28 in all
+[phone] top picks nu: 33 rows
+[phone] top picks bo: 10 rows
+[phone] top picks ai: 10 rows
+[phone] strongest sector list: 25 rows, 23 setups, top ATEN 68.6, EXTR 68.1, LILAK 67.5, DIS 67.0, CHTR 66.4; problems: none
+[phone] Plan M list: Plan M stocks: 5 3 new 11 dropped
+[phone] OVTLYR screener: Ready 5 | 2 rules away or fewer 400 | All 1283 | All sectors | Communication Services | Consumer Discretionary | Consumer Staples | Energy | Financials | Health Care | Industrials | Information Technology | Materials | Other | Real Estate | Utilities, rows shown=400
+[phone] heatmap: Last 3 months, day by day at the Thu Dec 24 close (3:00 PM CT) | S&P 500 40% ▲ | Communication 82% ▲ | Real Estate 69% ▲ | Health Care 57% ▲ | Technology 45% ▲ | Industrials 43% ▲ | Energy 32% ▲ | Discretionary 31% ▲ | Staples 28% ▼ OS | Utilities 24% ▼ OS | Financials 22% ▲ OS | Materials 9% ▼ OS | Oct Nov Dec
+[phone] breadth line: S&P 500: Rising 39.8%5-day avg 34.6%10-day avg 34.4% | ▲ above its 5-day average since Dec 18▲ above its 10-day average since Dec 23
+[phone] breadth line: Technology: Rising 45.3%5-day avg 43.9%10-day avg 39.9% | ▲ above its 5-day average since Dec 23▲ above its 10-day average since Dec 16
+[phone] sector performance: S&P 500 SPY +3.32% rising 40% | Technology XLK +6.83% rising 45% | Health Care XLV -1.36% rising 57% | Financials XLF +0.37% rising 22% | Discretionary XLY +1.33% rising 31% | Communication XLC +13.37% rising 82% | Industrials XLI +5.33% rising 43% | Staples XLP -2.15% rising 28% | Energy XLE +3.38% rising 32% | Utilities XLU +1.49% rising 24% | Real Estate XLRE +4.95% rising 69% | Materials XLB -0.06% rising 9%
+[phone] strips: S&P 500: Breadth 40% rising, avg 34% · 33% in uptrend · ▲ upswing since Dec 23 | Communication Services: Breadth 82% rising, avg 66% · 64% in uptrend · ▲ upswing since Dec 17 | Health Care: Breadth 57% rising, avg 43% · 55% in uptrend · ▲ upswing since Dec 21 | Real Estate: Breadth 69% rising, avg 53% · 48% in uptrend · ▲ upswing since Dec 22 | Information Technology: Breadth 45% rising, avg 40% · 32% in uptrend · ▲ upswing since Dec 16 | Industrials: Breadth 43% rising, avg 37% · 33% in uptrend · ▲ upswing since Dec 22 | Utilities: Breadth 24% rising, avg 26% · 21% in uptrend · ▼ fading since Dec 8 · OS oversold | Consumer Discretionary: Breadth 31% rising, avg 31% · 25% in uptrend · ▲ upswing since Dec 24 | Consumer Staples: Breadth 28% rising, avg 31% · 25% in uptrend · ▼ fading since Dec 8 · OS oversold | Financials: Breadth 22% rising, avg 20% · 20% in uptrend · ▲ upswing since Dec 24 · OS oversold | Energy: Breadth 32% rising, avg 21% · 32% in uptrend · ▲ upswing since Dec 17 | Materials: Breadth 9% rising, avg 13% · 9% in uptrend · ▼ fading since Dec 10 · OS oversold
+[phone] opened OKE: legend="Uptrend since 2026-12-21 · green = uptrend, red = downtrend "
+[phone] info line: "Sector Energy · #6 of 11 · 32% rising · ▲ upswing since Dec 17 · XLE $62.08 +0.88% on Thu Dec 24Market SPY $740.23 +0.79% on Thu Dec 24 · SPY is not moving up (4 of 5 checks) · 40% of S&P 500 stocks rising · ▲ upswing since Dec 23"
+[phone] backtest: "Backtest, 10 years (2016-12-27 to 2026-12-24): your rules +63% · holding OKE +194% · holding SPY +282%Rules vs holding OKE: -131 pts · rules vs SPY: -219 pts · $1,000 became $1,630 on the rules, $2,93"
+[phone] daily 5Y: legend="Uptrend since 2026-12-21 · green = uptrend, red = downtrend "
+[phone] 240: legend="Uptrend since 2026-12-21 · green = uptrend, red = downtrend "
+[phone] W: legend="Uptrend since 2026-12-14 · green = uptrend, red = downtrend "
+[phone] M: legend="Uptrend since 2026-02-01 · green = uptrend, red = downtrend "
+[phone] tradingview iframe=1
+[phone] type-ahead "s": 40 - S SA SB SD SE SF
+[phone] type-ahead "sp": 36 - SPB SPE SPG SPH SPT SPY
+[phone] type-ahead "spy": 3 - SPY SGP SYRE
+[phone] search "oke": opened OKE, 9 cards, 80 signals: "Oneok · Super Momentum setup · on your strongest list, #293 of 350 · #162 in Your system's buying order · strength score 43 · screener score 84Show every signal"
+[phone] search "technology": opened XLK, 2 cards, 30 signals: "Technology sector · XLK: the Technology sector, #4 of 11 by Rising, 45% rising, ▲ upswing since Dec 16Show every signal ▾"
+[phone] search "spy": opened SPY, 1 cards, 21 signals: "the market · SPY: the market. Not moving up (4 of 5 checks)Show every signal ▾"
+[phone] search "zzqx": opened ZZQX, 1 cards, 21 signals: "ZZQX is not tracked by the screener, so only the TradingView chart is hereShow every signal ▾"
+[phone] errors: 
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  failed: https://snowplow-pixel.tradingview.com/com.tradingview/track net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  console: Failed to load resource: the server responded with a status of 404 ()
+  console: Permissions policy violation: unload is not allowed in this document.
+  console: Permissions policy violation: unload is not allowed in this document.
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/widget/report net::ERR_ABORTED
+  failed: https://telemetry.tradingview.com/site-widget/report net::ERR_ABORTED
+[desktop] OVTLYR tap OMC: pop-up open (OMC), signals panel yes; after close: back on OVTLYR page
+[desktop] OVTLYR page: 1283 stocks, 12 sector tiles, width 1400, errors: none
+[phone] OVTLYR tap OMC: pop-up open (OMC), signals panel yes; after close: back on OVTLYR page
+[phone] OVTLYR page: 1283 stocks, 12 sector tiles, width 390, errors: none
+[desktop] Open page boxes: new buy signals 9 / 11 / 19; lost buy signals 5 / 9 / 53 → 63 → 67; new-signal causes shown: 20
+[desktop] Open page: Thu Dec 24 open (8:30 AM CT) vs Wed Dec 23 close (3:00 PM CT) · prices as of Thu Dec 24 8:46 AM CT; Still rising | 8 of 11 rising | 18 in uptrend | 9 new buy signals; width 1400, errors: none
+[phone] Open page boxes: new buy signals 9 / 11 / 19; lost buy signals 5 / 9 / 53 → 63 → 67; new-signal causes shown: 20
+[phone] Open page: Thu Dec 24 open (8:30 AM CT) vs Wed Dec 23 close (3:00 PM CT) · prices as of Thu Dec 24 8:46 AM CT; Still rising | 8 of 11 rising | 18 in uptrend | 9 new buy signals; width 390, errors: none

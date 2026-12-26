@@ -1,0 +1,43 @@
+/: 12 switches
+ok         / tab-market buttons "" [3M | 6M | 1Y | All]
+ok         / tab-mbreadth buttons "Bull List averages" [20 / 50 EMA | 5 / 10 EMA]
+ok         / tab-mbreadth buttons "" [3M | 6M | 1Y | All]
+ok         / tab-sectors buttons "" [Daily | Weekly | Monthly]
+ok         / tab-stocks buttons "" [Setups | Super | Regular | Momentum | Pullback | Overbought | All uptrend]
+ok         / tab-picks buttons "" [New uptrends 33 | Breakout watch 10 | AI picks 10]
+ok         / tab-ovtlyr buttons "" [Plan | Screener]
+ok         / tab-backtests buttons "" [Paper trial | 10-year backtest]
+ok         / tab-news buttons "" [Market | Communication 82% | Real Estate 69% | Health Care 57% | Technology 45% | Industrials 43% | Energy 32% | Discretionary 31% | Staples 28% | Utilities 24% | Financials 22% | Materials 9%]
+ok         / tab-market select "S&P 500 or sector" [S&P 500 | Communication | Discretionary | Energy | Financials | Health Care | Industrials | Materials]
+ok         / tab-mbreadth select "Group" [All stocks | SPY | DIA | QQQ | Communication | Discretionary | Energy | Financials]
+skipped    / tab-ovtlyr "ovsec" [All sectors | Communication Services | Consumer Discretionary | Consumer Staples | Energy | Financials | Health Care | Industrials]: not on screen (inside a closed pop-up or hidden tab)
+/: chart pop-up for SPY: 3 switches
+ok         / chart pop-up buttons "" [Trend | Indicators]
+ok         / chart pop-up buttons "" [4H | Daily | Weekly | Monthly]
+ok         / chart pop-up buttons "" [1Y | 5Y]
+ovtlyr/: 6 switches
+ok         ovtlyr/ p-mbreadth buttons "Bull List averages" [20 / 50 EMA | 5 / 10 EMA]
+ok         ovtlyr/ p-mbreadth buttons "" [3M | 6M | 1Y | All]
+ok         ovtlyr/ p-heat buttons "" [All stocks | Ready only | Heat rising]
+ok         ovtlyr/ p-stocks buttons "" [Ready 5 | 1 rule away 139 | 2 rules away | All 1283]
+ok         ovtlyr/ p-mbreadth select "Group" [All stocks | SPY | DIA | QQQ | Communication | Discretionary | Energy | Financials]
+ok         ovtlyr/ p-stocks select "ssec" [All sectors | Communication Services | Consumer Discretionary | Consumer Staples | Energy | Financials | Health Care | Industrials] (after widening to "All 1283")
+open/: 1 switches
+ok         open/ p-industries buttons "" [In uptrend (18) | Left (0) | All (58)]
+crypto/: 11 switches
+ok         crypto/ tab-market buttons "" [3M | 6M | 1Y | All]
+ok         crypto/ tab-mbreadth buttons "" [3M | 6M | 1Y | All]
+ok         crypto/ tab-sectors buttons "" [Daily | Weekly | Monthly]
+NO CHANGE  crypto/ tab-stocks buttons "" [Setups | Super | Regular | Momentum | Pullback | Overbought | All uptrend]: Setups = Momentum; Pullback = Overbought show the same thing
+ok         crypto/ tab-picks buttons "" [New uptrends 0 | Breakout watch 0 | AI picks 10]
+ok         crypto/ tab-ovtlyr buttons "" [Plan | Screener]
+ok         crypto/ tab-backtests buttons "" [Paper trial | 10-year backtest]
+ok         crypto/ tab-news buttons "" [Market | Layer 2 14% | Exchange tokens 12% | Memes 12% | Layer 1 8% | DeFi 6% | AI & data 0% | Gaming 0% | Payments 0% | Infrastructure 0%]
+ok         crypto/ tab-market select "Market or category" [Crypto market | AI & data | DeFi | Exchange tokens | Gaming | Infrastructure | Layer 1 | Layer 2]
+ok         crypto/ tab-mbreadth select "Group" [All coins | AI & data | DeFi | Exchange tokens | Gaming | Infrastructure | Layer 1 | Layer 2]
+skipped    crypto/ tab-ovtlyr "ovsec" [All categories | AI & data | DeFi | Exchange tokens | Gaming | Infrastructure | Layer 1 | Layer 2]: not on screen (inside a closed pop-up or hidden tab)
+crypto/: chart pop-up for BTC: 3 switches
+ok         crypto/ chart pop-up buttons "" [Trend | Indicators]
+ok         crypto/ chart pop-up buttons "" [4H | Daily | Weekly | Monthly]
+ok         crypto/ chart pop-up buttons "" [1Y | 5Y]
+1 switch with options that change nothing
