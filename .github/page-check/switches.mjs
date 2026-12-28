@@ -70,7 +70,7 @@ for (const path of pages) {
       const vis = shown && await p.evaluate(id => { const e = document.querySelector(`[data-swid="${id}"]`); return !!(e && e.offsetParent !== null && e.getClientRects().length); }, g.id);
       if (!vis) { log(`skipped    ${path || "/"} ${g.tab || "(no tab)"} "${g.label}" [${g.labels.join(" | ")}]: not on screen (inside a closed pop-up or hidden tab)`); continue; }
       const run = async () => {
-        const seen = new Map();
+        const seen = new Map(), rows = new Map();
         for (let i = 0; i < g.n; i++) {
           if (g.kind === "buttons") await p.evaluate(([id, i]) => [...document.querySelector(`[data-swid="${id}"]`).children].filter(c => c.tagName === "BUTTON")[i].click(), [g.id, i]);
           else await p.evaluate(([id, i]) => { const s = document.querySelector(`[data-swid="${id}"]`); s.selectedIndex = i; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); }, [g.id, i]);
@@ -78,8 +78,14 @@ for (const path of pages) {
           const h = await snap(g.id, rootSel);
           if (!seen.has(h)) seen.set(h, []);
           seen.get(h).push(g.labels[i]);
+          // rows the table beside the switch shows: filters that all show an empty table are fine (Dec 28: crypto had
+          // no setups at all, so Setups, Super, Momentum... were all empty, and that was flagged as a dead switch)
+          rows.set(h, await p.evaluate(id => {
+            const w = document.querySelector(`[data-swid="${id}"]`), s = w?.closest("section");
+            const t = s && [...s.querySelectorAll("table")].find(x => w.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+            return t ? [...t.querySelectorAll("tbody tr")].filter(r => r.offsetParent !== null).length : -1; }, g.id));
         }
-        return [...seen.values()].filter(v => v.length > 1);
+        return [...seen.entries()].filter(([h, v]) => v.length > 1 && rows.get(h) !== 0).map(([, v]) => v);
       };
       let same = await run(), widened = "";
       // a filter drop-down can look dead only because a narrower filter beside it (e.g. OVTLYR "Ready") leaves too few rows:
