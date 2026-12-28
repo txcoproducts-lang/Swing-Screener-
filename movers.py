@@ -567,7 +567,9 @@ def run(today, prep=None, watcher="all"):
 
         # big gap ups, once, after the opening prices are in
         if not gaps_sent and src == "Yahoo":
-            have_open = [t for t, v in q.items() if v.get("o") and v.get("pc")]
+            # only quotes from this session: at 8:30 AM CT a stock that hasn't traded yet still carries the last
+            # session's time, open and change (Dec 28: KXIN +25.5% and BIOA were Dec 24's moves, stamped 12:00 PM CT)
+            have_open = [t for t, v in q.items() if v.get("o") and v.get("pc") and (v["t"] >= start or DEMO)]
             if len(have_open) > 0.5 * len(q) or t0 > start + dt.timedelta(minutes=3):
                 gaps_sent = True
                 rows = []
@@ -592,7 +594,7 @@ def run(today, prep=None, watcher="all"):
                     print(f"  no gap ups of {GAP_BIG:g}%+ in sectors moving up", flush=True)
 
         for t, v in q.items():
-            if t in etfs:
+            if t in etfs or (v["t"] < start and not DEMO):      # last session's quote (not traded yet today)
                 continue
             # sampled prices only, not the opening print: on Dec 24 Yahoo's open for BE, COHR and DELL was ~6% off
             # and made false 1-minute jumps
