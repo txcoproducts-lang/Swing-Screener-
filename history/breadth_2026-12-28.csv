@@ -1,0 +1,13 @@
+group,date,rise,avg5,avg10,upswing,overbought,oversold
+S&P 500,2026-12-28,44.0,37.9,36.3,1,0,0
+Health Care,2026-12-28,60.0,51.2,46.4,1,0,0
+Information Technology,2026-12-28,48.7,45.9,41.9,1,0,0
+Consumer Discretionary,2026-12-28,33.3,30.0,31.3,1,0,0
+Financials,2026-12-28,23.4,19.9,20.7,1,0,1
+Consumer Staples,2026-12-28,25.0,24.5,29.6,0,0,1
+Industrials,2026-12-28,54.3,43.1,40.3,1,0,0
+Utilities,2026-12-28,36.7,27.8,30.0,1,0,0
+Materials,2026-12-28,17.4,11.6,13.9,1,0,1
+Real Estate,2026-12-28,72.4,62.2,56.5,1,0,0
+Energy,2026-12-28,31.8,27.3,22.6,1,0,0
+Communication Services,2026-12-28,81.8,74.8,69.1,1,0,0
