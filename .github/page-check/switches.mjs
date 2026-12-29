@@ -85,7 +85,10 @@ for (const path of pages) {
             const t = s && [...s.querySelectorAll("table")].find(x => w.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
             return t ? [...t.querySelectorAll("tbody tr")].filter(r => r.offsetParent !== null).length : -1; }, g.id));
         }
-        return [...seen.entries()].filter(([h, v]) => v.length > 1 && rows.get(h) !== 0).map(([, v]) => v);
+        // and when the switch does change the view for other options, filters that land on the same 1-3 rows are the
+        // data, not a dead switch (Dec 29: crypto's only setup was a Regular Momentum coin, so Setups = Regular = Momentum)
+        return [...seen.entries()].filter(([h, v]) => v.length > 1 && rows.get(h) !== 0
+          && !(seen.size > 1 && rows.get(h) > 0 && rows.get(h) <= 3)).map(([, v]) => v);
       };
       let same = await run(), widened = "";
       // a filter drop-down can look dead only because a narrower filter beside it (e.g. OVTLYR "Ready") leaves too few rows:
