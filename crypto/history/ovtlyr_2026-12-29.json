@@ -1,0 +1,810 @@
+{
+ "asof": "2026-12-29",
+ "market": {
+  "ok": false,
+  "checks": [
+   {
+    "k": "heat",
+    "ok": false,
+    "text": "BTC heatmap (RSI) 44, down from 47 (needs under 70 and rising)"
+   },
+   {
+    "k": "signal",
+    "ok": false,
+    "text": "BTC buy signal: 10 EMA 48,243.30 below the 20 EMA 48,687.80"
+   },
+   {
+    "k": "trend",
+    "ok": false,
+    "text": "BTC 10/20/50 uptrend: close 48,029.26 below the 50 EMA 54,674.33, 10 EMA under the 20"
+   },
+   {
+    "k": "breadth",
+    "ok": true,
+    "text": "Market breadth: 22% of coins have the 10 EMA above the 20, above its 10-day average of 17%"
+   },
+   {
+    "k": "hot",
+    "ok": true,
+    "text": "Your overbought rule: 5% of coins rising, not over the 85 line"
+   }
+  ],
+  "spy": {
+   "date": "2026-12-29",
+   "close": 48029.26,
+   "high": 49238.49,
+   "e10": 48243.3,
+   "e20": 48687.8,
+   "e50": 54674.33,
+   "rsi": 44.2,
+   "rsi_prev": 46.8,
+   "atr": 2465.22,
+   "cci": 57.1
+  },
+  "breadth": {
+   "pct": 22.0,
+   "ema": 17.3
+  }
+ },
+ "sectors": {
+  "AI & data": {
+   "ok": false,
+   "n": 10,
+   "bull": 30.0,
+   "bull_ema": 22.5,
+   "rsi": 41.1,
+   "rsi_prev": 42.3,
+   "miss": [
+    "RSI 41 not above BTC's 44",
+    "RSI 41 not rising (was 42)"
+   ]
+  },
+  "DeFi": {
+   "ok": false,
+   "n": 18,
+   "bull": 38.9,
+   "bull_ema": 26.7,
+   "rsi": 43.4,
+   "rsi_prev": 45.8,
+   "miss": [
+    "RSI 43 not above BTC's 44",
+    "RSI 43 not rising (was 46)"
+   ]
+  },
+  "Exchange tokens": {
+   "ok": false,
+   "n": 8,
+   "bull": 25.0,
+   "bull_ema": 19.2,
+   "rsi": 40.8,
+   "rsi_prev": 43.2,
+   "miss": [
+    "RSI 41 not above BTC's 44",
+    "RSI 41 not rising (was 43)"
+   ]
+  },
+  "Gaming": {
+   "ok": false,
+   "n": 7,
+   "bull": 0.0,
+   "bull_ema": 3.8,
+   "rsi": 38.3,
+   "rsi_prev": 39.4,
+   "miss": [
+    "breadth 0% not above its 10-day average 4%",
+    "RSI 38 not above BTC's 44",
+    "RSI 38 not rising (was 39)"
+   ]
+  },
+  "Infrastructure": {
+   "ok": false,
+   "n": 8,
+   "bull": 0.0,
+   "bull_ema": 6.5,
+   "rsi": 36.8,
+   "rsi_prev": 38.9,
+   "miss": [
+    "breadth 0% not above its 10-day average 6%",
+    "RSI 37 not above BTC's 44",
+    "RSI 37 not rising (was 39)"
+   ]
+  },
+  "Layer 1": {
+   "ok": false,
+   "n": 25,
+   "bull": 20.0,
+   "bull_ema": 15.1,
+   "rsi": 42.1,
+   "rsi_prev": 43.0,
+   "miss": [
+    "RSI 42 not above BTC's 44",
+    "RSI 42 not rising (was 43)"
+   ]
+  },
+  "Layer 2": {
+   "ok": false,
+   "n": 7,
+   "bull": 14.3,
+   "bull_ema": 14.2,
+   "rsi": 36.9,
+   "rsi_prev": 37.9,
+   "miss": [
+    "RSI 37 not above BTC's 44",
+    "RSI 37 not rising (was 38)"
+   ]
+  },
+  "Memes": {
+   "ok": false,
+   "n": 8,
+   "bull": 12.5,
+   "bull_ema": 13.8,
+   "rsi": 36.2,
+   "rsi_prev": 34.2,
+   "miss": [
+    "breadth 12% not above its 10-day average 14%",
+    "RSI 36 not above BTC's 44"
+   ]
+  },
+  "Payments": {
+   "ok": false,
+   "n": 9,
+   "bull": 33.3,
+   "bull_ema": 23.1,
+   "rsi": 44.6,
+   "rsi_prev": 45.5,
+   "miss": [
+    "RSI 44.6 not rising (was 45.5)"
+   ]
+  }
+ },
+ "etf": {
+  "BTC": {
+   "under": "BTC",
+   "ok": false,
+   "checks": [
+    {
+     "k": "heat",
+     "ok": true,
+     "text": "BTC heatmap (RSI) 44 (needs under 70)"
+    },
+    {
+     "k": "signal",
+     "ok": false,
+     "text": "BTC buy signal: 10 EMA below the 20 EMA"
+    },
+    {
+     "k": "trend",
+     "ok": false,
+     "text": "BTC uptrend: close 48,029.26 below the 50 EMA 54,674.33"
+    },
+    {
+     "k": "zone",
+     "ok": false,
+     "text": "BTC value zone: close 48,029.26, zone 48,687.80-53,618.24 (20 EMA to 2 ATR above it)"
+    },
+    {
+     "k": "ob",
+     "ok": true,
+     "text": "BTC order blocks 30+ days old: none within 2%"
+    },
+    {
+     "k": "hot",
+     "ok": true,
+     "text": "Your overbought rule: 5% of coins rising, not over the 85 line"
+    }
+   ],
+   "sell": [
+    "BTC's 10 EMA is under its 20 EMA (a 10/20 bearish cross, the sell signal here)"
+   ],
+   "date": "2026-12-29",
+   "close": 48029.26,
+   "high": 49238.49,
+   "e10": 48243.3,
+   "e20": 48687.8,
+   "e50": 54674.33,
+   "rsi": 44.2,
+   "rsi_prev": 46.8,
+   "atr": 2465.22,
+   "cci": 57.1
+  },
+  "ETH": {
+   "under": "ETH",
+   "ok": false,
+   "checks": [
+    {
+     "k": "heat",
+     "ok": true,
+     "text": "ETH heatmap (RSI) 48 (needs under 70)"
+    },
+    {
+     "k": "signal",
+     "ok": true,
+     "text": "ETH buy signal: 10 EMA above the 20 EMA"
+    },
+    {
+     "k": "trend",
+     "ok": false,
+     "text": "ETH uptrend: close 1,535.93 below the 50 EMA 1,666.08"
+    },
+    {
+     "k": "zone",
+     "ok": false,
+     "text": "ETH value zone: close 1,535.93, zone 1,537.83-1,705.33 (20 EMA to 2 ATR above it)"
+    },
+    {
+     "k": "ob",
+     "ok": true,
+     "text": "ETH order blocks 30+ days old: none within 2%"
+    },
+    {
+     "k": "hot",
+     "ok": true,
+     "text": "Your overbought rule: 5% of coins rising, not over the 85 line"
+    }
+   ],
+   "sell": [],
+   "date": "2026-12-29",
+   "close": 1535.93,
+   "high": 1584.88,
+   "e10": 1545.47,
+   "e20": 1537.83,
+   "e50": 1666.08,
+   "rsi": 47.9,
+   "rsi_prev": 51.8,
+   "atr": 83.7484,
+   "cci": 57.0
+  }
+ },
+ "setups": [],
+ "funnel": {
+  "signal": 8,
+  "rules": 1,
+  "sector": 0,
+  "hot": 0,
+  "near_ob": 0,
+  "earnings": 0,
+  "setups": 0,
+  "earn_checked": false
+ },
+ "dropped": [],
+ "prev_asof": "2026-12-28",
+ "screen": [
+  [
+   "ZEC",
+   "Payments",
+   864.9,
+   58.5,
+   3,
+   "1111-011-"
+  ],
+  [
+   "STRK",
+   "Layer 2",
+   0.05858,
+   58.3,
+   24,
+   "0111-011-"
+  ],
+  [
+   "ALGO",
+   "Layer 1",
+   0.11358,
+   59.1,
+   25,
+   "0111-011-"
+  ],
+  [
+   "XMR",
+   "Payments",
+   396.296,
+   52.7,
+   4,
+   "1011-011-"
+  ],
+  [
+   "OKB",
+   "Exchange tokens",
+   86.8123,
+   56.8,
+   3,
+   "1110-011-"
+  ],
+  [
+   "EGLD",
+   "Layer 1",
+   2.4612,
+   55.9,
+   10,
+   "0111-011-"
+  ],
+  [
+   "LDO",
+   "DeFi",
+   0.21783,
+   51.2,
+   4,
+   "1011-011-"
+  ],
+  [
+   "NEAR",
+   "Layer 1",
+   2.2788,
+   39.8,
+   null,
+   "0011-011-"
+  ],
+  [
+   "TRX",
+   "Layer 1",
+   0.286092,
+   53.2,
+   4,
+   "1011-010-"
+  ],
+  [
+   "DASH",
+   "Payments",
+   29.22,
+   45.5,
+   null,
+   "0011-011-"
+  ],
+  [
+   "WIF",
+   "Memes",
+   0.11776,
+   50.3,
+   null,
+   "0011-011-"
+  ],
+  [
+   "SHIB",
+   "Memes",
+   3.05e-06,
+   22.2,
+   null,
+   "0011-011-"
+  ],
+  [
+   "PENGU",
+   "Memes",
+   0.003278,
+   40.9,
+   null,
+   "0011-011-"
+  ],
+  [
+   "JTO",
+   "DeFi",
+   0.1714,
+   48.2,
+   null,
+   "0011-011-"
+  ],
+  [
+   "UNI",
+   "DeFi",
+   4.5113,
+   52.9,
+   5,
+   "0010-011-"
+  ],
+  [
+   "CAKE",
+   "DeFi",
+   1.477,
+   51.4,
+   5,
+   "0010-011-"
+  ],
+  [
+   "TAO",
+   "AI & data",
+   177.05,
+   55.2,
+   6,
+   "0010-011-"
+  ],
+  [
+   "ETH",
+   "Layer 1",
+   1535.93,
+   47.9,
+   3,
+   "1000-011-"
+  ],
+  [
+   "PENDLE",
+   "DeFi",
+   0.9664,
+   46.5,
+   null,
+   "0010-011-"
+  ],
+  [
+   "FLOKI",
+   "Memes",
+   1.447e-05,
+   43.1,
+   null,
+   "1000-011-"
+  ],
+  [
+   "ICP",
+   "Layer 1",
+   1.4113,
+   37.5,
+   null,
+   "0001-011-"
+  ],
+  [
+   "COMP",
+   "DeFi",
+   9.9,
+   29.6,
+   null,
+   "0001-011-"
+  ],
+  [
+   "OP",
+   "Layer 2",
+   0.06113,
+   40.4,
+   null,
+   "0001-011-"
+  ],
+  [
+   "VIRTUAL",
+   "AI & data",
+   0.302956,
+   46.1,
+   4,
+   "1000-011-"
+  ],
+  [
+   "FIL",
+   "AI & data",
+   0.4303,
+   43.1,
+   null,
+   "0001-011-"
+  ],
+  [
+   "TRUMP",
+   "Memes",
+   0.7578,
+   45.1,
+   null,
+   "0010-011-"
+  ],
+  [
+   "HYPE",
+   "Exchange tokens",
+   64.78,
+   46.8,
+   10,
+   "0000-011-"
+  ],
+  [
+   "RAY",
+   "DeFi",
+   1.2541,
+   49.3,
+   5,
+   "0000-011-"
+  ],
+  [
+   "PEPE",
+   "Memes",
+   3.77e-06,
+   47.2,
+   13,
+   "0000-011-"
+  ],
+  [
+   "QNT",
+   "Infrastructure",
+   113.62,
+   40.8,
+   null,
+   "0000-011-"
+  ],
+  [
+   "INJ",
+   "Layer 1",
+   4.921,
+   41.6,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ENA",
+   "DeFi",
+   0.11667,
+   49.4,
+   11,
+   "0000-011-"
+  ],
+  [
+   "JUP",
+   "DeFi",
+   0.1897,
+   42.4,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ARB",
+   "Layer 2",
+   0.09459,
+   34.5,
+   null,
+   "0000-011-"
+  ],
+  [
+   "AAVE",
+   "DeFi",
+   90.55,
+   44.8,
+   5,
+   "0000-011-"
+  ],
+  [
+   "LINK",
+   "Infrastructure",
+   7.4,
+   40.5,
+   null,
+   "0000-011-"
+  ],
+  [
+   "LTC",
+   "Payments",
+   39.388,
+   42.2,
+   10,
+   "0000-011-"
+  ],
+  [
+   "BNB",
+   "Exchange tokens",
+   456.5,
+   42.6,
+   null,
+   "0000-011-"
+  ],
+  [
+   "BTC",
+   "Payments",
+   48029.3,
+   44.2,
+   null,
+   "0000-011-"
+  ],
+  [
+   "TIA",
+   "Layer 1",
+   0.2363,
+   39.1,
+   null,
+   "0000-011-"
+  ],
+  [
+   "RENDER",
+   "AI & data",
+   0.9801,
+   36.7,
+   null,
+   "0000-011-"
+  ],
+  [
+   "SOL",
+   "Layer 1",
+   59.29,
+   44.0,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ETHFI",
+   "DeFi",
+   0.317905,
+   32.7,
+   null,
+   "0000-011-"
+  ],
+  [
+   "WLD",
+   "AI & data",
+   0.2398,
+   49.6,
+   9,
+   "0000-011-"
+  ],
+  [
+   "AVAX",
+   "Layer 1",
+   5.494,
+   36.9,
+   null,
+   "0000-011-"
+  ],
+  [
+   "POL",
+   "Layer 2",
+   0.05407,
+   28.7,
+   null,
+   "0000-011-"
+  ],
+  [
+   "SUI",
+   "Layer 1",
+   0.5482,
+   38.7,
+   null,
+   "0000-011-"
+  ],
+  [
+   "BCH",
+   "Payments",
+   179.0,
+   41.7,
+   null,
+   "0000-011-"
+  ],
+  [
+   "XLM",
+   "Payments",
+   0.109925,
+   38.8,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ADA",
+   "Layer 1",
+   0.12262,
+   39.4,
+   null,
+   "0000-011-"
+  ],
+  [
+   "XRP",
+   "Payments",
+   0.7496,
+   38.2,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ETC",
+   "Payments",
+   4.638,
+   39.8,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ATOM",
+   "Layer 1",
+   0.9019,
+   34.9,
+   null,
+   "0000-011-"
+  ],
+  [
+   "DOGE",
+   "Memes",
+   0.04622,
+   39.4,
+   null,
+   "0000-011-"
+  ],
+  [
+   "HBAR",
+   "Layer 1",
+   0.04498,
+   40.3,
+   null,
+   "0000-011-"
+  ],
+  [
+   "CRV",
+   "DeFi",
+   0.1291,
+   38.0,
+   null,
+   "0000-011-"
+  ],
+  [
+   "SEI",
+   "Layer 1",
+   0.02903,
+   38.5,
+   null,
+   "0000-011-"
+  ],
+  [
+   "DOT",
+   "Layer 1",
+   0.5181,
+   33.6,
+   null,
+   "0000-011-"
+  ],
+  [
+   "IMX",
+   "Layer 2",
+   0.06696,
+   36.4,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ONDO",
+   "DeFi",
+   0.14645,
+   25.4,
+   null,
+   "0000-011-"
+  ],
+  [
+   "BONK",
+   "Memes",
+   1.89e-06,
+   1.3,
+   null,
+   "0000-011-"
+  ],
+  [
+   "APT",
+   "Layer 1",
+   0.3255,
+   37.1,
+   null,
+   "0000-011-"
+  ],
+  [
+   "ZRO",
+   "Infrastructure",
+   0.5179,
+   28.3,
+   null,
+   "0000-011-"
+  ],
+  [
+   "APE",
+   "Gaming",
+   0.04712,
+   37.6,
+   null,
+   "0000-011-"
+  ],
+  [
+   "FET",
+   "AI & data",
+   0.0723,
+   28.5,
+   null,
+   "0000-011-"
+  ],
+  [
+   "CHZ",
+   "Gaming",
+   0.006271,
+   31.6,
+   null,
+   "0000-011-"
+  ],
+  [
+   "MNT",
+   "Layer 2",
+   0.1836,
+   24.9,
+   null,
+   "0000-011-"
+  ]
+ ],
+ "live_at": null
+}
