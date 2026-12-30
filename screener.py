@@ -3776,7 +3776,21 @@ def main():
     listed += [h["ticker"] for k in ("nu", "bo") for h in (lists or {}).get(k, {}).get("hot", [])]
     listed += [s["ticker"] for s in (ov or {}).get("setups", [])]
     listed += [r[0] for r in (ov or {}).get("screen") or [] if r[5].count("0") <= 2]   # the OVTLYR screener's closest
+    sigh = None
+    try:                                   # buy signals gained and lost on each of the last 20 closes (user's ask, 2026-11-15)
+        sigh = signal_history(frames, sectors, bh)
+        print(f"  signal changes: {len(sigh)} closes, latest {len(sigh[0]['new'])} new / {len(sigh[0]['lost'])} lost" if sigh else "  signal changes: none")
+    except Exception as e:                 # an extra; never block the page
+        import traceback
+        traceback.print_exc()
+        print("  signal changes failed:", e)
     # every scanned stock gets a chart file (2026-11-02, the ticker search opens any of them), table and lists first
+    # tappable names that can sit outside tonight's liquid table (2026-12-29: ~50 had no chart file): stocks in the Signal
+    # changes tab that had a signal on an earlier close and have since dropped under the price / volume filter, and
+    # stocks that dropped off the AI picks list or the OVTLYR Plan M list
+    listed += [x[0] for h in (sigh or []) for k in ("new", "lost") for x in h[k]]
+    listed += [p["ticker"] for p in (lists or {}).get("ai", {}).get("dropped", [])]
+    listed += [d["ticker"] for d in (ov or {}).get("dropped") or []]
     chart_tks = list(dict.fromkeys(list(picks.ticker) + listed + list(SECTOR_ETF.values()) + list(df.ticker)))
     print(f"Building trend charts and 10-year backtests for {len(chart_tks)} tickers...")
     bts = {}
@@ -3833,14 +3847,6 @@ def main():
         import traceback
         traceback.print_exc()
         print("  ticker search failed:", e)
-    sigh = None
-    try:                                   # buy signals gained and lost on each of the last 20 closes (user's ask, 2026-11-15)
-        sigh = signal_history(frames, sectors, bh)
-        print(f"  signal changes: {len(sigh)} closes, latest {len(sigh[0]['new'])} new / {len(sigh[0]['lost'])} lost" if sigh else "  signal changes: none")
-    except Exception as e:                 # an extra; never block the page
-        import traceback
-        traceback.print_exc()
-        print("  signal changes failed:", e)
     html = render(picks, breadth, secb, df, asof, a.demo, charts, lists, earn, calls, live_at, ov, bh, sw, etf_frames.get("SPY"), vix, sig, etf_frames, sigh, mb)
     html = dated.stamp(html, DL)
     if vrep:                               # the green "Data checked" line, and the stamp the publish steps look for
