@@ -487,7 +487,7 @@ def build(frames, etfs, sectors, subs, sp500, today, out_dir, at, preview=False,
         ("signals", "Buy signals", f'<div class="card"><h3>New buy signals since last night ({len(new_buy)})</h3>{keys["signals"]}'
          + table(nb_rows, TH, f'<th>Setup at {NOWT}</th><th class="c">From the {TD} gap</th><th>Why it\'s new</th>', "No new buy signals at the open.") + '</div>'
          + (f'<div class="card" style="margin-top:14px"><h3>Made by the gap up, gone since the open ({len(gap_faded)})</h3>'
-            '<div class="hint">The open alone was high enough for a buy signal, but the price has slipped back since.</div>'
+            '<div class="hint">The opening price alone was enough for a buy signal, but at the latest price the stock no longer gives one (it slipped back, or another rule no longer holds).</div>'
             + table([stock_tr(t) for t in gap_faded]) + '</div>' if len(gap_faded) else "")
          + f'<div class="sub" style="margin-top:10px">Lost buy signals have their own tab: <a data-go="lost">Lost signals ›</a></div>'),
         ("gaps", "Gap ups", f'<div class="card"><h3>Gap ups of {GAP:g}% or more ({len(gaps)})</h3>{keys["gaps"]}'
