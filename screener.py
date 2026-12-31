@@ -3139,7 +3139,7 @@ main{{max-width:1240px;margin:auto;padding:16px 20px 40px}}.tab[hidden]{{display
 .step,.tcard{{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,32,46,.05);padding:16px 18px;position:relative;min-width:0}}
 .step .n{{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}}
 .step .big{{font-size:22px;font-weight:800;letter-spacing:-.4px;margin:4px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}}.step .big .tk{{text-decoration:none}}
-.step .sp{{position:absolute;right:16px;top:14px}}.step .sub,.tcard .sub{{color:var(--mut);font-size:12px}}.step>.sub{{font-size:13px}}
+.step .sp{{position:absolute;right:16px;top:14px}}.step .sp~.big{{padding-right:104px}}.step .sub,.tcard .sub{{color:var(--mut);font-size:12px}}.step>.sub{{font-size:13px}}
 .ok{{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up);font-size:12px;font-weight:800;flex:none}}
 .ok.no{{background:color-mix(in srgb,var(--dn) 14%,transparent);color:var(--dn)}}
 .chks{{margin-top:10px}}.chk{{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px}}.chk .ok{{width:18px;height:18px;font-size:10px;margin-top:1px}}
@@ -3168,7 +3168,7 @@ main{{max-width:1240px;margin:auto;padding:16px 20px 40px}}.tab[hidden]{{display
 .nwh{{font-size:12px;color:var(--mut);margin:10px 0 6px}}.nwh a{{color:var(--acc)}}.nwc{{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:200px}}
 @media(max-width:900px){{.steps,.tgrid,.trow{{grid-template-columns:minmax(0,1fr)}}}}
 @media(max-width:600px){{.hd{{padding:10px 14px 0}}.asof{{width:100%;margin:0}}main{{padding:12px 12px 30px}}nav.tabs{{padding:0 4px}}.step,.tcard{{padding:14px}}.step .big{{font-size:20px}}
-.hd .reg,.asof,.step .sp{{display:none}}.stiles{{grid-template-columns:1fr 1fr;gap:8px}}.stile{{min-height:98px}}.stile .v{{font-size:24px}}.sr,.step .sr{{grid-template-columns:18px 96px minmax(30px,1fr) 38px}}.sr .tag{{display:none}}.st{{grid-template-columns:86px minmax(0,1fr) 34px}}.st .chg{{display:none}}html{{scroll-padding-top:120px}}}}
+.hd .reg,.asof,.step .sp{{display:none}}.step .sp~.big{{padding-right:0}}.stiles{{grid-template-columns:1fr 1fr;gap:8px}}.stile{{min-height:98px}}.stile .v{{font-size:24px}}.sr,.step .sr{{grid-template-columns:18px 96px minmax(30px,1fr) 38px}}.sr .tag{{display:none}}.st{{grid-template-columns:86px minmax(0,1fr) 34px}}.st .chg{{display:none}}html{{scroll-padding-top:120px}}}}
 .reg{{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;margin-left:8px}}
 .reg.good{{background:color-mix(in srgb,var(--up) 20%,transparent);color:var(--up)}}.reg.bad{{background:color-mix(in srgb,var(--dn) 20%,transparent);color:var(--dn)}}.reg.mid{{background:var(--bg);color:var(--mut)}}
 .vix{{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 18px;color:var(--mut)}}
