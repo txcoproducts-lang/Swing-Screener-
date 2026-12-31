@@ -170,9 +170,39 @@ jobs:
         with:
           path: site
           retention-days: 7
-      - id: deploy
+      # GitHub Pages sometimes answers "Fetching artifact metadata failed" / "No artifacts named github-pages" (the
+      # Open page lost Dec 31 2026 9:50 AM NY to it after passing its checks): try again, up to 4 times, then start a new run.
+      - id: deploy1
         if: steps.site.outputs.ok
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+      - if: steps.site.outputs.ok && steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.site.outputs.ok && steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.site.outputs.ok && steps.deploy2.outcome == 'failure'
+        run: sleep 90
+      - id: deploy3
+        if: steps.site.outputs.ok && steps.deploy2.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.site.outputs.ok && steps.deploy3.outcome == 'failure'
+        run: sleep 180
+      - id: deploy
+        if: steps.site.outputs.ok && steps.deploy3.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Not live - every deploy try failed, start a new run (until 4 PM New York)
+        if: failure() && steps.deploy.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(TZ=America/New_York date +%H%M)" -lt 1600 ]; then
+            gh workflow run open.yml -R "$GITHUB_REPOSITORY" -f wait=false
+            echo "::error::GitHub Pages refused all 4 deploys; a new run has started."
+          fi
+          exit 1
 
       - name: Check the live Open page shows the checked page
         if: steps.site.outputs.ok && !steps.build.outputs.failed
