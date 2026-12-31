@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-30",
+ "as_of": "2026-12-31",
  "picks": [
   {
    "ticker": "MRNA",
@@ -42,12 +42,6 @@
    "added": "2026-12-28",
    "price": 21.53,
    "spy": 738.58
-  },
-  {
-   "ticker": "EVC",
-   "added": "2026-12-29",
-   "price": 10.13,
-   "spy": 736.27
   },
   {
    "ticker": "JLHL",
@@ -405,6 +399,16 @@
    "dropped": "2026-12-28",
    "out": 8.99,
    "spy_out": 738.58,
+   "why": "no longer passes the liquidity filter"
+  },
+  {
+   "ticker": "EVC",
+   "added": "2026-12-29",
+   "price": 10.13,
+   "spy": 736.27,
+   "dropped": "2026-12-31",
+   "out": 9.98,
+   "spy_out": 723.41,
    "why": "no longer passes the liquidity filter"
   }
  ]
