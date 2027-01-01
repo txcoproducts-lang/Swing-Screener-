@@ -1,0 +1,110 @@
+tickers with charts: 699
+order block boxes: 16302 (2436 untouched)
+daily bars per ticker: min 212, median 1260, max 1260 (5 years is about 1,260)
+missing data files: none
+missing M: 24 (JLHL, NTSK, ALH, MDLN, JBS, SOLS, HNGE, CHYM, PTRN, KLAR, IQMX, VSNT, LIFE, NAVN, RAL)
+data issues: 29
+  OUT D bad high/low at 2026-12-31
+  KMI D bad high/low at 2026-12-31
+  AXTA D bad high/low at 2026-12-31
+  FLS D bad high/low at 2026-12-31
+  DRI D bad high/low at 2026-12-31
+  CMG D bad high/low at 2026-12-31
+  ATEN D bad high/low at 2026-12-31
+  ATI D bad high/low at 2026-12-31
+  RAL D bad high/low at 2026-12-31
+  SOLV D bad high/low at 2026-12-31
+  VNT D bad high/low at 2026-12-31
+  SHEL D bad high/low at 2023-01-24
+  RCI D bad high/low at 2026-12-31
+  ITT D bad high/low at 2026-12-31
+  FIGS D bad high/low at 2026-12-31
+  SVV D bad high/low at 2026-12-31
+  PAR D bad high/low at 2026-12-31
+  MGA D bad high/low at 2026-12-31
+  PAYC D bad high/low at 2026-12-31
+  WRB D bad high/low at 2026-12-31
+  VIRT D bad high/low at 2026-12-31
+  TDC D bad high/low at 2026-12-31
+  CNI D bad high/low at 2026-12-31
+  RRC D bad high/low at 2026-12-31
+  EAT D bad high/low at 2026-12-31
+  PR D bad high/low at 2026-12-31
+  NOG D bad high/low at 2026-12-31
+  MTDR D bad high/low at 2026-12-31
+  BTU D bad high/low at 2026-12-31
+table vs data mismatches: 23
+  CYPH open: table 21.51 vs data 21.65
+  AKAM open: table 125.75 vs data 125.40
+  VRDN open: table 39.00 vs data 39.08
+  BBIO open: table 85.33 vs data 86.62
+  BTSG open: table 68.60 vs data 68.37
+  AMRX open: table 22.28 vs data 22.05
+  BIIB open: table 302.97 vs data 303.20
+  CME open: table 325.02 vs data 324.22
+  GM open: table 90.39 vs data 90.15
+  ZS open: table 305.51 vs data 305.58
+  FWRG open: table 14.02 vs data 13.95
+  GEN open: table 34.95 vs data 35.13
+  BMRN open: table 63.51 vs data 63.43
+  APP open: table 489.83 vs data 488.83
+  VSNT open: table 41.29 vs data 41.39
+  AVAH open: table 13.24 vs data 13.28
+  CHTR open: table 178.41 vs data 178.17
+  CRWD open: table 274.13 vs data 274.42
+  CTAS open: table 227.70 vs data 228.95
+  GTLB open: table 54.03 vs data 53.99
+  XEL open: table 79.13 vs data 78.97
+  AGLT open: table 13.48 vs data 13.42
+  CEG open: table 269.43 vs data 270.41
+RSI / CCI vs data: 363 stocks checked, 0 off
+rows with an options contract: 9
+10-year backtests: 694 (years covered: min 0.2, median 10); rules beat holding on 130; table stocks without one: LIFE, AGLT, MWH
+  medians: in the market 36% of days, 26 trades, 35% winners; 16922 trades, average 1.92%, median -2.62%; ended by {"exit":12361,"stop":4205,"open":356}
+  XLK rules 242.6% hold 637.9% spy 275.1% n 29 win 55% in 60%
+  SPY rules 105.9% hold 275.1% spy 275.1% n 31 win 52% in 66%
+  EMR rules -28.4% hold 255.3% spy 275.1% n 37 win 35% in 43%
+  AAPL rules 345.2% hold 1164.5% spy 275.1% n 29 win 55% in 52%
+top picks: 9 new uptrends, 10 breakout watch, 8 AI picks; issues: 0
+pk-nu calls that fit: 4 of 9, closest shown in grey: 0; none for CYPH (none fits: no call 0.50-0.80 delta with OI over 500), PCOR (none fits: no call 0.50-0.80 delta with OI over 500), G (none fits: no call 0.50-0.80 delta with OI over 500), MOS (none fits: no call 0.50-0.80 delta with OI over 500), LI (none fits: no call 0.50-0.80 delta with OI over 500)
+pk-bo calls that fit: 0 of 10, closest shown in grey: 0; none for INSM (none fits: no call 0.50-0.80 delta with OI over 500), MOD (none fits: no call 0.50-0.80 delta with OI over 500), RYTM (none fits: no call 0.50-0.80 delta with OI over 500), LIND (none fits: no call 0.50-0.80 delta with OI over 500), CRTO (none fits: no call 0.50-0.80 delta with OI over 500), BRZE (none fits: no call 0.50-0.80 delta with OI over 500), OPCH (none fits: no call 0.50-0.80 delta with OI over 500), SYNA (none fits: no call 0.50-0.80 delta with OI over 500), FWONK (none fits: no call 0.50-0.80 delta with OI over 500), SNY (none fits: no call 0.50-0.80 delta with OI over 500)
+pk-ai calls that fit: 2 of 8, closest shown in grey: 0; none for JLHL (none fits: no expiry 15-30 days out), CDNA (none fits: no call 0.50-0.80 delta with OI over 500), TLS (none fits: no call 0.50-0.80 delta with OI over 500), XERS (none fits: no call 0.50-0.80 delta with OI over 500), RPD (none fits: no call 0.50-0.80 delta with OI over 500), TXG (none fits: no call 0.50-0.80 delta with OI over 500)
+filter setups: 156 rows, 0 wrong
+filter Super: 137 rows, 0 wrong
+filter Regular: 19 rows, 0 wrong
+filter Momentum: 90 rows, 0 wrong
+filter Pullback: 66 rows, 0 wrong
+filter Overbought: 0 rows, 0 wrong
+filter all: 369 rows, 0 wrong
+overbought rule: 156 setups, 0 marked Overbought, 26 oversold, market breadth 36.4; problems: none
+sector Communication Services: 7 rows ok
+sector Health Care: 34 rows ok
+sector Information Technology: 32 rows ok
+sector Consumer Discretionary: 36 rows ok
+sector Other: 1 rows ok
+sector Industrials: 13 rows ok
+sector Consumer Staples: 1 rows ok
+sector Energy: 7 rows ok
+sector Real Estate: 10 rows ok
+sector Utilities: 6 rows ok
+sector Financials: 9 rows ok
+sector Materials: 0 rows ok
+sorted 28 columns checked 2-13, 0 bad
+breadth view: 12 heatmap rows x 63 days, 84 strip canvases, problems: none
+breadth line: 12 groups x 471 days from 2025-02-18, 7 canvases, problems: none
+Plan M list: 8 stocks (summary says 8), 8 new (summary says 8), 0 dropped, the Market box link opens it: true
+tickers on the page: 699; opening 205 of them
+opened 205 tickers x 4 timeframes (daily also at 5Y), problems: 8
+  JLHL M: "No M data for JLHL." 
+  NTSK M: "No M data for NTSK." 
+  ALH M: "No M data for ALH." 
+  IQMX M: "No M data for IQMX." 
+  LIFE M: "No M data for LIFE." 
+  HNGE M: "No M data for HNGE." 
+  CHYM M: "No M data for CHYM." 
+  RAL M: "No M data for RAL." 
+paper A Your system: $3,318.55 (updated 2026-12-31 17:35), cash $1,643.55, 1 open, 12 closed, 88 log lines, 35 closes; problems: none
+paper C Your system, after 2 PM: $1,610.03 (updated 2026-12-31 17:35), cash $754.51, 2 open, 10 closed, 84 log lines, 35 closes; problems: none
+paper B Claude's picks: $3,674.83 (updated 2026-12-31 17:35), cash $1,239.42, 6 open, 30 closed, 126 log lines, 35 closes; problems: none
+paper D OVTLYR plan: $3,742.28 (updated 2026-12-31 17:35), cash $0.00, 1 open, 9 closed, 90 log lines, 35 closes; problems: none
+page errors overall: none
